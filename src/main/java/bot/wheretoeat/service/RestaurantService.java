@@ -1,5 +1,8 @@
 package bot.wheretoeat.service;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import bot.wheretoeat.filter.CompositeFilter;
 import bot.wheretoeat.filter.CuisineFilter;
 import bot.wheretoeat.filter.DishFilter;
@@ -15,6 +18,8 @@ import java.util.UUID;
 
 public class RestaurantService {
 
+    private static final Logger log = LoggerFactory.getLogger(RestaurantService.class);
+
     // TODO(refactor P2): Сохранить конкретный сервис как точку поиска; общие правила не переносить в Telegram-handler.
     // Не добавлять интерфейс сервиса, базовые классы и новые обёртки ради формального разделения слоёв.
     private final RestaurantRepository repository;
@@ -24,11 +29,15 @@ public class RestaurantService {
     }
 
     public List<Restaurant> findAll() {
-        return repository.findAll();
+        List<Restaurant> restaurants = repository.findAll();
+        log.debug("Получен список ресторанов: {} записей", restaurants.size());
+        return restaurants;
     }
 
     public List<Restaurant> findByFilter(Filter filter) {
-        return repository.findByFilter(filter);
+        List<Restaurant> restaurants = repository.findByFilter(filter);
+        log.debug("Поиск по фильтру завершён: найдено {} ресторанов", restaurants.size());
+        return restaurants;
     }
 
     public List<Restaurant> search(String cuisine, String dish, int minCheck, int maxCheck) {
@@ -68,6 +77,7 @@ public class RestaurantService {
         String id = "restaurant_" + UUID.randomUUID().toString().substring(0, 8);
         Restaurant restaurant = new Restaurant(id, cleanName, cleanAddress, cleanCuisine, cleanDishes, averageCheck);
         repository.save(restaurant);
+        log.info("Добавлен новый ресторан: id={}", id);
         return restaurant;
     }
 

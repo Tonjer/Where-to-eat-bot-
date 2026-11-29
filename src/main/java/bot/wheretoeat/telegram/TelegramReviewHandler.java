@@ -1,5 +1,8 @@
 package bot.wheretoeat.telegram;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import bot.wheretoeat.model.Restaurant;
 import bot.wheretoeat.model.Review;
 import bot.wheretoeat.service.RestaurantService;
@@ -8,6 +11,8 @@ import bot.wheretoeat.service.ReviewService;
 import java.util.List;
 
 public class TelegramReviewHandler {
+
+    private static final Logger log = LoggerFactory.getLogger(TelegramReviewHandler.class);
 
     private final ReviewService reviewService;
     private final RestaurantService restaurantService;
@@ -33,6 +38,8 @@ public class TelegramReviewHandler {
         }
 
         List<Review> reviews = reviewService.getApprovedReviews(restaurantId);
+        log.debug("Получены опубликованные отзывы: restaurant_id={}, count={}",
+                restaurantId, reviews.size());
 
         double averageRating = reviewService.getAverageRating(restaurantId);
 
@@ -75,6 +82,7 @@ public class TelegramReviewHandler {
             return "Ресторан не найден. Проверь ID.";
         }
         session.startReview(restaurantId);
+        log.info("Начато создание отзыва: restaurant_id={}", restaurantId);
         return "Ты собираешься оставить отзыв о ресторане " + restaurant.getName() + ".\n\n" + "Поставь оценку от 1 до 5.";
     }
 
@@ -108,6 +116,7 @@ public class TelegramReviewHandler {
                         session.getReviewRating(),
                         comment
                 );
+                log.info("Отзыв отправлен на модерацию: user_id={}", userId);
                 session.clearReview();
                 return "Спасибо за отзыв! ⭐\n\n"
                         + "Твой отзыв отправлен администраторам на модерацию.";
@@ -115,6 +124,7 @@ public class TelegramReviewHandler {
                 return "Не удалось сохранить отзыв: " + e.getMessage()
                         + "\nИсправь текст или отправь /cancel для отмены.";
             } catch (RuntimeException e) {
+                log.error("Ошибка сохранения отзыва user_id={}", userId, e);
                 return "Ошибка записи отзыва. Черновик сохранён — попробуй отправить текст ещё раз или нажми /cancel.";
             }
         }

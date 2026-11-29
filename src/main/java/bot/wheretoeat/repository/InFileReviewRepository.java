@@ -1,5 +1,8 @@
 package bot.wheretoeat.repository;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import bot.wheretoeat.model.Review;
 
 import com.fasterxml.jackson.core.type.TypeReference;
@@ -16,6 +19,8 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 public class InFileReviewRepository implements ReviewRepository {
+
+    private static final Logger log = LoggerFactory.getLogger(InFileReviewRepository.class);
 
     private final List<Review> reviews;
     private final ObjectMapper mapper;
@@ -75,6 +80,7 @@ public class InFileReviewRepository implements ReviewRepository {
 
         reviews.clear();
         reviews.addAll(nextSnapshot);
+        log.debug("Отзыв сохранён: review_id={}, total={}", review.getId(), reviews.size());
     }
 
     @Override
@@ -106,6 +112,7 @@ public class InFileReviewRepository implements ReviewRepository {
 
         reviews.clear();
         reviews.addAll(nextSnapshot);
+        log.debug("Отзыв обновлён: review_id={}", review.getId());
     }
 
     private List<Review> loadReviews() {
@@ -119,9 +126,12 @@ public class InFileReviewRepository implements ReviewRepository {
             if (loaded == null) {
                 throw new RuntimeException("Повреждён файл отзывов: содержимое равно null");
             }
-            return loaded.stream().map(Review::copy).collect(Collectors.toList());
+            List<Review> result = loaded.stream().map(Review::copy).collect(Collectors.toList());
+            log.info("Отзывы загружены: count={}", result.size());
+            return result;
 
         } catch (IOException e) {
+            log.error("Ошибка при загрузке отзывов", e);
             throw new RuntimeException("Ошибка при загрузке отзывов (повреждённый файл не перезаписан)", e);
         }
     }
@@ -137,6 +147,7 @@ public class InFileReviewRepository implements ReviewRepository {
                 Files.move(tempFile, targetPath, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
             } catch (AtomicMoveNotSupportedException e) {
                 Files.move(tempFile, targetPath, StandardCopyOption.REPLACE_EXISTING);
+                log.debug("Атомарное перемещение не поддерживается; использовано обычное перемещение");
             }
         } catch (IOException e) {
             if (tempFile != null) {
@@ -145,6 +156,7 @@ public class InFileReviewRepository implements ReviewRepository {
                 } catch (IOException ignored) {
                 }
             }
+            log.error("Ошибка при сохранении отзывов", e);
             throw new RuntimeException("Ошибка при сохранении отзывов", e);
         }
     }

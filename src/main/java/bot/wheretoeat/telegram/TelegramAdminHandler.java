@@ -1,5 +1,8 @@
 package bot.wheretoeat.telegram;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import bot.wheretoeat.model.Restaurant;
 import bot.wheretoeat.model.Review;
 import bot.wheretoeat.service.RestaurantService;
@@ -13,6 +16,8 @@ import java.util.List;
 import java.util.Set;
 
 public class TelegramAdminHandler {
+
+    private static final Logger log = LoggerFactory.getLogger(TelegramAdminHandler.class);
 
     private final ReviewService reviewService;
     private final RestaurantService restaurantService;
@@ -47,9 +52,11 @@ public class TelegramAdminHandler {
         }
 
         if (!isAdmin(userId)) {
+            log.warn("Отклонена попытка доступа к административной команде user_id={}", userId);
             return BotResponse.ofText("У тебя нет доступа к административной панели.");
         }
 
+        log.info("Администратор user_id={} вызвал команду {}", userId, command);
         String args = parsed.getArguments();
 
         switch (command) {
@@ -148,6 +155,7 @@ public class TelegramAdminHandler {
         } catch (NumberFormatException e) {
             return "Средний чек должен быть числом.";
         } catch (RuntimeException e) {
+            log.error("Ошибка добавления ресторана администратором", e);
             return "Не удалось добавить ресторан: " + e.getMessage();
         }
     }
@@ -189,11 +197,14 @@ public class TelegramAdminHandler {
                 return "Этот отзыв уже был обработан другим администратором.";
             }
 
+            log.info("Отзыв одобрен: review_id={}", reviewId);
             return "✅ Отзыв успешно одобрен.";
 
         } catch (IllegalArgumentException e) {
             return "Не удалось одобрить отзыв: " + e.getMessage();
         } catch (RuntimeException e) {
+
+            log.error("Ошибка сохранения решения по отзыву review_id={}", reviewId, e);
             return "Не удалось сохранить решение по отзыву из-за ошибки хранилища.";
         }
     }
@@ -206,11 +217,13 @@ public class TelegramAdminHandler {
                 return "Этот отзыв уже был обработан другим администратором.";
             }
 
+            log.info("Отзыв отклонён: review_id={}", reviewId);
             return "❌ Отзыв отклонён.";
 
         } catch (IllegalArgumentException e) {
             return "Не удалось отклонить отзыв: " + e.getMessage();
         } catch (RuntimeException e) {
+            log.error("Ошибка сохранения решения по отзыву review_id={}", reviewId, e);
             return "Не удалось сохранить решение по отзыву из-за ошибки хранилища.";
         }
     }

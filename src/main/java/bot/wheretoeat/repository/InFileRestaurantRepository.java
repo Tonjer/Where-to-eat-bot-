@@ -1,5 +1,8 @@
 package bot.wheretoeat.repository;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import bot.wheretoeat.filter.Filter;
 import bot.wheretoeat.model.Restaurant;
 
@@ -16,6 +19,8 @@ import java.util.TreeSet;
 import java.util.stream.Collectors;
 
 public class InFileRestaurantRepository implements RestaurantRepository {
+
+    private static final Logger log = LoggerFactory.getLogger(InFileRestaurantRepository.class);
     private static final String DEFAULT_RESOURCE = "restaurant.json";
     private static final String ENV_RESTAURANTS_FILE = "RESTAURANTS_FILE";
     private static final String DEFAULT_FILE_PATH = "data/restaurants.json";
@@ -75,8 +80,8 @@ public class InFileRestaurantRepository implements RestaurantRepository {
     }
 
     @Override
-    public synchronized Restaurant findById(String id){
-        if (id == null){
+    public synchronized Restaurant findById(String id) {
+        if (id == null) {
             return null;
         }
         return restaurants.stream()
@@ -84,6 +89,7 @@ public class InFileRestaurantRepository implements RestaurantRepository {
                 .findFirst()
                 .orElse(null);
     }
+
     // TODO(refactor P2): После чтения проверять обязательные поля, уникальность ID, dishes и неотрицательный чек;
     // выдавать понятную ошибку загрузки, а не NPE при первом поиске.
     private List<Restaurant> loadRestaurants() {
@@ -91,9 +97,12 @@ public class InFileRestaurantRepository implements RestaurantRepository {
             if (inputStream == null) {
                 throw new RuntimeException("Источник базы ресторанов не найден!");
             }
-            return mapper.readValue(inputStream, new TypeReference<List<Restaurant>>() {
+            List<Restaurant> loaded = mapper.readValue(inputStream, new TypeReference<List<Restaurant>>() {
             });
+            log.info("База ресторанов загружена: count={}", loaded == null ? 0 : loaded.size());
+            return loaded;
         } catch (Exception e) {
+            log.error("Ошибка при загрузке базы ресторанов", e);
             throw new RuntimeException("Ошибка при загрузке базы ресторанов", e);
         }
     }
@@ -116,11 +125,13 @@ public class InFileRestaurantRepository implements RestaurantRepository {
     private void saveRestaurantsToFile() {
         try {
             File parent = file.getParentFile();
-            if (parent != null && !parent.exists() && !parent.mkdirs()){
+            if (parent != null && !parent.exists() && !parent.mkdirs()) {
                 throw new RuntimeException("Не удалось создать директорию " + parent.getPath());
             }
             mapper.writerWithDefaultPrettyPrinter().writeValue(file, restaurants);
+            log.debug("База ресторанов сохранена: count={}", restaurants.size());
         } catch (IOException e) {
+            log.error("Ошибка при сохранении базы ресторанов", e);
             throw new RuntimeException("Ошибка при сохранении базы ресторанов", e);
         }
     }

@@ -1,5 +1,8 @@
 package bot.wheretoeat.telegram;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import bot.wheretoeat.model.Restaurant;
 
 import java.util.List;
@@ -8,6 +11,8 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeUnit;
 
 public class TelegramCommandHandler {
+
+    private static final Logger log = LoggerFactory.getLogger(TelegramCommandHandler.class);
 
     private static final long SESSION_TTL_MILLIS = TimeUnit.MINUTES.toMillis(30);
 
@@ -53,6 +58,9 @@ public class TelegramCommandHandler {
 
         ParsedCommand parsed = ParsedCommand.parse(text);
         if (parsed.isCommand() && parsed.isAddressedToOtherBot(botUsername)) {
+            log.info("Получена команда: {}", parsed.getCommand());
+        }
+        if (parsed.isCommand() && parsed.isAddressedToOtherBot(botUsername)) {
             return BotResponse.empty();
         }
 
@@ -95,7 +103,8 @@ public class TelegramCommandHandler {
                     case "/start" -> BotResponse.ofText(helpHandler.getStartMessage());
                     case "/all" -> BotResponse.ofText(restaurantHandler.getAllRestaurantsMessage());
                     case "/reviews" -> BotResponse.ofText(reviewHandler.handleReviewsCommand(parsed.getArguments()));
-                    case "/write_review" -> BotResponse.ofText(reviewHandler.startReview(session, parsed.getArguments()));
+                    case "/write_review" ->
+                            BotResponse.ofText(reviewHandler.startReview(session, parsed.getArguments()));
                     case "/filters", "/cuisine", "/dish", "/price", "/search", "/reset" ->
                             filterHandler.handleCommand(session, parsed);
                     default -> BotResponse.ofText(helpHandler.getUnknownCommandMessage());
@@ -110,6 +119,11 @@ public class TelegramCommandHandler {
         if (callbackData == null || callbackData.isBlank()) {
             return BotResponse.ofCallback("Некорректная команда.");
         }
+
+        String callbackAction = callbackData.contains(":")
+                ? callbackData.substring(0, callbackData.indexOf(':'))
+                : callbackData;
+        log.debug("Обработка callback-действия: {}", callbackAction);
 
         UserSession session = getOrCreateSession(chatId, userId);
 

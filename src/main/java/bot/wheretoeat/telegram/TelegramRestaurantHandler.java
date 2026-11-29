@@ -1,13 +1,18 @@
-
 package bot.wheretoeat.telegram;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import bot.wheretoeat.model.Restaurant;
 import bot.wheretoeat.service.RestaurantService;
 
 import java.util.List;
+
 import bot.wheretoeat.service.commands.FindAllRestaurantsCommand;
 
 public class TelegramRestaurantHandler {
+
+    private static final Logger log = LoggerFactory.getLogger(TelegramRestaurantHandler.class);
 
     private static final int MAX_MESSAGE_LENGTH = 3500;
 
@@ -18,7 +23,9 @@ public class TelegramRestaurantHandler {
     }
 
     public String getAllRestaurantsMessage() {
-        return formatRestaurants(new FindAllRestaurantsCommand(service).execute(), "Список заведений");
+        List<Restaurant> restaurants = new FindAllRestaurantsCommand(service).execute();
+        log.debug("Получен список ресторанов: {} записей", restaurants.size());
+        return formatRestaurants(restaurants, "Список заведений");
     }
 
     // TODO(refactor P2): Использовать одно форматирование карточки здесь и в TelegramBot;
@@ -28,6 +35,7 @@ public class TelegramRestaurantHandler {
             String title
     ) {
         if (restaurants == null || restaurants.isEmpty()) {
+            log.debug("Для форматирования получен пустой список ресторанов");
             return "По заданным условиям заведений не найдено.";
         }
 

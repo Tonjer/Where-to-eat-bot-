@@ -1,5 +1,8 @@
 package bot.wheretoeat.telegram;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import bot.wheretoeat.repository.*;
 import bot.wheretoeat.service.RestaurantService;
 import bot.wheretoeat.service.ReviewService;
@@ -17,16 +20,15 @@ import java.util.stream.Collectors;
 
 public class TelegramMain {
 
+    private static final Logger log = LoggerFactory.getLogger(TelegramMain.class);
+
     // TODO(refactor P2): Проверять конфигурацию до создания хранилищ; вынести username и путь данных,
     // убрать требование ровно двух администраторов. Обновить README для реального запуска Telegram.
     public static void main(String[] args) {
         String botToken = System.getenv("Telegram_Bot_Token");
 
         if (botToken == null || botToken.isBlank()) {
-            System.err.println(
-                    "Ошибка: не задана переменная окружения "
-                            + "Telegram_Bot_Token."
-            );
+            log.error("Не задана переменная окружения Telegram_Bot_Token.");
             return;
         }
 
@@ -111,19 +113,14 @@ public class TelegramMain {
                     new BotCommand("admin", "Панель администратора")
             ));
             bot.execute(setMyCommands);
-            System.out.println("Telegram-бот запущен.");
-            System.out.println("Имя бота: @" + botUsername);
+            log.info("Telegram-бот запущен.");
+            log.info("Имя бота: @{}", botUsername);
 
         } catch (TelegramApiException e) {
-            System.err.println("Не удалось запустить Telegram-бота.");
-            e.printStackTrace();
+            log.error("Не удалось запустить Telegram-бота.", e);
 
         } catch (RuntimeException e) {
-            System.err.println(
-                    "Ошибка при создании приложения "
-                            + "или загрузке базы ресторанов."
-            );
-            e.printStackTrace();
+            log.error("Ошибка при создании приложения или загрузке данных.", e);
         }
     }
 }

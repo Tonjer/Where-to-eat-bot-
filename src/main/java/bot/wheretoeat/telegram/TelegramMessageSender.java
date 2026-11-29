@@ -1,5 +1,8 @@
 package bot.wheretoeat.telegram;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import org.telegram.telegrambots.bots.TelegramLongPollingBot;
 import org.telegram.telegrambots.meta.api.methods.send.SendMessage;
 import org.telegram.telegrambots.meta.exceptions.TelegramApiException;
@@ -10,6 +13,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class TelegramMessageSender {
+
+    private static final Logger log = LoggerFactory.getLogger(TelegramMessageSender.class);
 
     private static final int MAX_CHUNK_SIZE = 3800;
 
@@ -74,15 +79,15 @@ public class TelegramMessageSender {
                         Thread.sleep(1000L);
                     } catch (InterruptedException ie) {
                         Thread.currentThread().interrupt();
+                        log.warn("Ожидание перед повторной отправкой было прервано", ie);
                         return false;
                     }
                     continue;
                 }
-                System.err.println("Ошибка Telegram API при отправке сообщения: " + e.getMessage());
+                log.error("Ошибка Telegram API при отправке сообщения: errorCode={}", e.getErrorCode(), e);
                 return false;
             } catch (TelegramApiException e) {
-                System.err.println("Не удалось отправить сообщение в Telegram.");
-                e.printStackTrace();
+                log.error("Не удалось отправить сообщение в Telegram", e);
                 return false;
             }
         }
