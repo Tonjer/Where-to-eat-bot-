@@ -1,14 +1,18 @@
+
 package bot.wheretoeat.telegram;
 
+import bot.wheretoeat.i18n.Localization;
 import bot.wheretoeat.model.Restaurant;
 import bot.wheretoeat.service.RestaurantService;
 import bot.wheretoeat.service.commands.GetAllCuisinesCommand;
 import bot.wheretoeat.service.commands.GetAllDishesCommand;
+
 import org.telegram.telegrambots.meta.api.objects.replykeyboard.InlineKeyboardMarkup;
 import org.telegram.telegrambots.meta.api.objects.replykeyboard.buttons.InlineKeyboardButton;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 public class TelegramFilterHandler {
 
@@ -23,63 +27,87 @@ public class TelegramFilterHandler {
         this.restaurantHandler = restaurantHandler;
     }
 
-    public BotResponse handleCommand(UserSession session, ParsedCommand command) {
+    public BotResponse handleCommand(
+            UserSession session,
+            ParsedCommand command,
+            Locale locale
+    ) {
         String cmd = command.getCommand();
 
         switch (cmd) {
+
             case "/filters":
                 session.setStep(UserSession.Step.NONE);
-                return BotResponse.ofText(getMenu(session));
+                return BotResponse.ofText(getMenu(locale));
 
             case "/reset":
                 session.resetFilters();
-                return BotResponse.ofText("🧹 Все фильтры сброшены.\n\n" + getMenu(session));
+
+                return BotResponse.ofText(
+                        Localization.get("filter.reset", locale)
+                                + "\n\n"
+                                + getMenu(locale)
+                );
 
             case "/cuisine":
                 session.setStep(UserSession.Step.FILTER_CUISINE);
+
                 return BotResponse.ofText(getNumberedList(
-                        "🌍 Выбери кухню, отправив её номер:",
-                        new GetAllCuisinesCommand(service).execute()
+                        Localization.get("filter.cuisine.choose", locale),
+                        new GetAllCuisinesCommand(service).execute(),
+                        locale
                 ));
 
             case "/dish":
                 session.setStep(UserSession.Step.FILTER_DISH);
+
                 return BotResponse.ofText(getNumberedList(
-                        "🍽 Выбери блюдо, отправив его номер:",
-                        new GetAllDishesCommand(service).execute()
+                        Localization.get("filter.dish.choose", locale),
+                        new GetAllDishesCommand(service).execute(),
+                        locale
                 ));
 
             case "/price":
                 session.setStep(UserSession.Step.FILTER_PRICE);
-                return BotResponse.ofText("""
-                        💰 Укажи диапазон среднего чека.
 
-                        Примеры:
-                        до 900
-                        от 1000
-                        600-1200
-
-                        Чтобы отменить выбор, напиши /cancel.
-                        """);
+                return BotResponse.ofText(
+                        Localization.get("filter.price.choose", locale)
+                                + "\n\n"
+                                + Localization.get("filter.price.examples", locale)
+                                + "\n"
+                                + Localization.get("filter.price.up_to", locale)
+                                + "\n"
+                                + Localization.get("filter.price.from", locale)
+                                + "\n"
+                                + Localization.get("filter.price.range", locale)
+                                + "\n\n"
+                                + Localization.get("filter.cancel", locale)
+                );
 
             case "/search":
                 session.setStep(UserSession.Step.NONE);
-                return search(session);
+                return search(session, locale);
 
             default:
-                return BotResponse.ofText("""
-                        Не понял запрос.
-
-                        Напиши /filters, чтобы выбрать фильтры,
-                        или /help, чтобы увидеть все команды.
-                        """);
+                return BotResponse.ofText(
+                        Localization.get("filter.unknown", locale)
+                                + "\n\n"
+                                + Localization.get("filter.unknown.hint", locale)
+                );
         }
     }
 
-    public BotResponse handleStepInput(UserSession session, String rawInput) {
+    public BotResponse handleStepInput(
+            UserSession session,
+            String rawInput,
+            Locale locale
+    ) {
         String input = rawInput == null ? "" : rawInput.trim();
+
         if (input.isEmpty()) {
-            return BotResponse.ofText("Напиши /filters, чтобы открыть меню фильтров.");
+            return BotResponse.ofText(
+                    Localization.get("filter.input.empty", locale)
+            );
         }
 
         if (session.getStep() == UserSession.Step.FILTER_CUISINE) {
@@ -87,7 +115,8 @@ public class TelegramFilterHandler {
                     session,
                     input,
                     new GetAllCuisinesCommand(service).execute(),
-                    "cuisine"
+                    "cuisine",
+                    locale
             ));
         }
 
@@ -96,56 +125,65 @@ public class TelegramFilterHandler {
                     session,
                     input,
                     new GetAllDishesCommand(service).execute(),
-                    "dish"
+                    "dish",
+                    locale
             ));
         }
 
         if (session.getStep() == UserSession.Step.FILTER_PRICE) {
-            return BotResponse.ofText(setPrice(session, input));
+            return BotResponse.ofText(setPrice(session, input, locale));
         }
 
-        return BotResponse.ofText("""
-                Не понял запрос.
-
-                Напиши /filters, чтобы выбрать фильтры,
-                или /help, чтобы увидеть все команды.
-                """);
+        return BotResponse.ofText(
+                Localization.get("filter.unknown", locale)
+                        + "\n\n"
+                        + Localization.get("filter.unknown.hint", locale)
+        );
     }
 
-    private String getMenu(UserSession session) {
-        return """
-                🔎 Меню фильтров
-                
-                Вы можете сгруппировать фильтры, для этого выберите по очереди каждый из доступных фильтров:
-                
-                (cuisine; dish; price)
-                
-                Если их не выбирать, то автоматический будет считаться выбор как "Любой"
-                
-                После этого под Ваш запрос будет подобрано соответствующее заведение питания
-                
-                /cuisine — выбрать кухню
-                /dish — выбрать блюдо
-                /price — задать средний чек
-                /search — показать результаты
-                /reset — сбросить фильтры
-
-                """;
+    private String getMenu(Locale locale) {
+        return Localization.get("filter.menu.title", locale)
+                + "\n\n"
+                + Localization.get("filter.menu.description", locale)
+                + "\n\n"
+                + Localization.get("filter.menu.options", locale)
+                + "\n\n"
+                + Localization.get("filter.menu.any", locale)
+                + "\n\n"
+                + Localization.get("filter.menu.result", locale)
+                + "\n\n"
+                + Localization.get("filter.menu.cuisine", locale)
+                + "\n"
+                + Localization.get("filter.menu.dish", locale)
+                + "\n"
+                + Localization.get("filter.menu.price", locale)
+                + "\n"
+                + Localization.get("filter.menu.search", locale)
+                + "\n"
+                + Localization.get("filter.menu.reset", locale);
     }
 
-    private String getNumberedList(String title, List<String> values) {
+    private String getNumberedList(
+            String title,
+            List<String> values,
+            Locale locale
+    ) {
         if (values == null || values.isEmpty()) {
-            return "Список пока пуст.";
+            return Localization.get("filter.list.empty", locale);
         }
 
         StringBuilder result = new StringBuilder(title).append("\n\n");
+
         for (int i = 0; i < values.size(); i++) {
             result.append(i + 1)
                     .append(" — ")
                     .append(values.get(i))
                     .append("\n");
         }
-        result.append("\n/cancel — отменить выбор");
+
+        result.append("\n")
+                .append(Localization.get("filter.list.cancel", locale));
+
         return result.toString();
     }
 
@@ -153,13 +191,14 @@ public class TelegramFilterHandler {
             UserSession session,
             String input,
             List<String> values,
-            String type
+            String type,
+            Locale locale
     ) {
         try {
             int choice = Integer.parseInt(input);
 
             if (choice < 1 || choice > values.size()) {
-                return "Номер вне диапазона. Попробуй ещё раз.";
+                return Localization.get("filter.number.range", locale);
             }
 
             String selected = values.get(choice - 1);
@@ -172,35 +211,60 @@ public class TelegramFilterHandler {
 
             session.setStep(UserSession.Step.NONE);
 
-            return "Выбрано: " + selected
-                    + "\n\nТекущие фильтры:\n"
-                    + describeFilters(session)
-                    + "\n\nНапиши /filters, чтобы продолжить, "
-                    + "или /search для поиска.";
+            return Localization.get("filter.selected", locale, selected)
+                    + "\n\n"
+                    + Localization.get("filter.current", locale)
+                    + "\n"
+                    + describeFilters(session, locale)
+                    + "\n\n"
+                    + Localization.get("filter.continue", locale);
 
         } catch (NumberFormatException e) {
-            return "Отправь номер из списка или напиши /cancel.";
+            return Localization.get("filter.number.invalid", locale);
         }
     }
 
-    // TODO(refactor P2): Выделить небольшой парсер диапазона: сначала полностью проверить ввод,
-    // затем менять фильтры. Отличать отсутствие границы от 0; неверный диапазон не сохранять.
-    private String setPrice(UserSession session, String input) {
+    private String setPrice(
+            UserSession session,
+            String input,
+            Locale locale
+    ) {
         String value = input.toLowerCase().replace("₽", "").trim();
 
         try {
             int min = 0;
             int max = 0;
 
-            if (value.startsWith("до")) {
-                max = Integer.parseInt(value.substring(2).trim());
-            } else if (value.startsWith("от")) {
-                min = Integer.parseInt(value.substring(2).trim());
+            String upToPrefix = Localization.get(
+                    "filter.price.up_to.prefix",
+                    locale
+            );
+
+            String fromPrefix = Localization.get(
+                    "filter.price.from.prefix",
+                    locale
+            );
+
+            if (!upToPrefix.isEmpty()
+                    && value.startsWith(upToPrefix + " ")) {
+
+                max = Integer.parseInt(
+                        value.substring(upToPrefix.length()).trim()
+                );
+
+            } else if (!fromPrefix.isEmpty()
+                    && value.startsWith(fromPrefix + " ")) {
+
+                min = Integer.parseInt(
+                        value.substring(fromPrefix.length()).trim()
+                );
+
             } else {
+
                 String[] parts = value.split("-");
 
                 if (parts.length != 2) {
-                    return "Неверный формат. Примеры: до 900, от 1000, 600-1200.";
+                    return Localization.get("filter.price.format", locale);
                 }
 
                 min = Integer.parseInt(parts[0].trim());
@@ -208,27 +272,30 @@ public class TelegramFilterHandler {
             }
 
             if (min < 0 || max < 0) {
-                return "Цена не может быть отрицательной.";
+                return Localization.get("filter.price.negative", locale);
             }
 
             if (min > 0 && max > 0 && min > max) {
-                return "Минимальная цена не может превышать максимальную.";
+                return Localization.get("filter.price.order", locale);
             }
 
             session.setMinCheck(min);
             session.setMaxCheck(max);
             session.setStep(UserSession.Step.NONE);
 
-            return "Диапазон среднего чека сохранён.\n\n"
-                    + describeFilters(session)
-                    + "\n\nНапиши /filters или /search.";
+            return Localization.get("filter.price.saved", locale)
+                    + "\n\n"
+                    + describeFilters(session, locale)
+                    + "\n\n"
+                    + Localization.get("filter.continue", locale);
 
         } catch (NumberFormatException e) {
-            return "Не удалось прочитать цену. Примеры: до 900, от 1000, 600-1200.";
+            return Localization.get("filter.price.invalid", locale);
         }
     }
 
-    private BotResponse search(UserSession session) {
+    private BotResponse search(UserSession session, Locale locale) {
+
         List<Restaurant> found = service.search(
                 session.getCuisine(),
                 session.getDish(),
@@ -239,32 +306,57 @@ public class TelegramFilterHandler {
         session.setLastSearchResults(found);
 
         if (found.isEmpty()) {
-            return BotResponse.ofText("По заданным условиям заведений не найдено.\n\n"
-                    + "Что будем делать дальше?\n"
-                    + "/filters — вернуться к меню фильтров");
+            return BotResponse.ofText(
+                    Localization.get("filter.search.empty", locale)
+                            + "\n\n"
+                            + Localization.get("filter.search.next", locale)
+                            + "\n"
+                            + Localization.get("filter.search.back", locale)
+            );
         }
 
         List<BotResponse.OutgoingMessage> messages = new ArrayList<>();
+
         messages.add(new BotResponse.OutgoingMessage(
-                "🔎 Результаты поиска\n"
-                        + describeFilters(session)
-                        + "\n\nНайдено заведений: " + found.size()
-                        + "\n\nНиже — найденные рестораны. "
-                        + "У каждого можно оставить отзыв.\n\n"
-                        + "/filters — вернуться к меню фильтров"
+                Localization.get("restaurant.search.title", locale)
+                        + "\n"
+                        + describeFilters(session, locale)
+                        + "\n\n"
+                        + Localization.get(
+                        "restaurant.search.count",
+                        locale,
+                        found.size()
+                )
+                        + "\n\n"
+                        + Localization.get("restaurant.search.description", locale)
+                        + "\n\n"
+                        + Localization.get("filter.search.back", locale)
         ));
 
         for (int i = 0; i < found.size(); i++) {
+
             Restaurant restaurant = found.get(i);
+
             String text = (i + 1)
                     + ". " + restaurant.getName() + "\n"
-                    + "📍 Адрес: " + restaurant.getAddress() + "\n"
-                    + "🌍 Кухня: " + restaurant.getCuisine() + "\n"
-                    + "🍽 Блюда: " + String.join(", ", restaurant.getDishes()) + "\n"
-                    + "💰 Средний чек: " + restaurant.getAverageCheck() + " ₽";
+                    + Localization.get("restaurant.address", locale)
+                    + ": " + restaurant.getAddress() + "\n"
+                    + Localization.get("restaurant.cuisine", locale)
+                    + ": " + restaurant.getCuisine() + "\n"
+                    + Localization.get("restaurant.dishes", locale)
+                    + ": " + String.join(", ", restaurant.getDishes()) + "\n"
+                    + Localization.get("restaurant.average_check", locale)
+                    + ": " + restaurant.getAverageCheck() + " "
+                    + Localization.get("restaurant.currency", locale);
 
-            InlineKeyboardButton reviewButton = new InlineKeyboardButton("✍️ Оставить отзыв");
-            reviewButton.setCallbackData("restaurant_review:" + restaurant.getId());
+            InlineKeyboardButton reviewButton =
+                    new InlineKeyboardButton(
+                            Localization.get("restaurant.review.button", locale)
+                    );
+
+            reviewButton.setCallbackData(
+                    "restaurant_review:" + restaurant.getId()
+            );
 
             InlineKeyboardMarkup keyboard = new InlineKeyboardMarkup();
             keyboard.setKeyboard(List.of(List.of(reviewButton)));
@@ -275,21 +367,60 @@ public class TelegramFilterHandler {
         return BotResponse.ofMessages(messages);
     }
 
-    private String describeFilters(UserSession session) {
-        return "Кухня: "
-                + (session.getCuisine() == null ? "любая" : session.getCuisine())
-                + "\nБлюдо: "
-                + (session.getDish() == null ? "любое" : session.getDish())
-                + "\nСредний чек: "
-                + (session.getMinCheck() == 0 && session.getMaxCheck() == 0
-                ? "любой"
-                : (session.getMinCheck() > 0 ? "от " + session.getMinCheck() : "без минимума")
-                + (session.getMaxCheck() > 0 ? " до " + session.getMaxCheck() : ""));
-    }
+    private String describeFilters(
+            UserSession session,
+            Locale locale
+    ) {
+        String cuisine = session.getCuisine() == null
+                ? Localization.get("filter.any", locale)
+                : session.getCuisine();
 
-    // TODO(refactor P2): Удалить этот неиспользуемый overload и зависимость restaurantHandler;
-    // в основном меню показывать текущие фильтры через существующий describeFilters.
-    private String getMenu(UserSession session, boolean unused) {
-        return getMenu(session);
+        String dish = session.getDish() == null
+                ? Localization.get("filter.any.dish", locale)
+                : session.getDish();
+
+        String price;
+
+        if (session.getMinCheck() == 0 && session.getMaxCheck() == 0) {
+            price = Localization.get("filter.any.price", locale);
+        } else {
+            StringBuilder range = new StringBuilder();
+
+            if (session.getMinCheck() > 0) {
+                range.append(
+                        Localization.get(
+                                "filter.price.from.value",
+                                locale,
+                                session.getMinCheck()
+                        )
+                );
+            } else {
+                range.append(
+                        Localization.get("filter.no.minimum", locale)
+                );
+            }
+
+            if (session.getMaxCheck() > 0) {
+                range.append(" ")
+                        .append(
+                                Localization.get(
+                                        "filter.price.to.value",
+                                        locale,
+                                        session.getMaxCheck()
+                                )
+                        );
+            }
+
+            price = range.toString();
+        }
+
+        return Localization.get("filter.describe.cuisine", locale)
+                + ": " + cuisine
+                + "\n"
+                + Localization.get("filter.describe.dish", locale)
+                + ": " + dish
+                + "\n"
+                + Localization.get("filter.describe.price", locale)
+                + ": " + price;
     }
 }
