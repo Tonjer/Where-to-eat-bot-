@@ -1,15 +1,19 @@
+
 package bot.wheretoeat.telegram;
 
+import bot.wheretoeat.i18n.Localization;
 import bot.wheretoeat.model.Restaurant;
 import bot.wheretoeat.model.Review;
 import bot.wheretoeat.service.RestaurantService;
 import bot.wheretoeat.service.ReviewService;
+
 import org.telegram.telegrambots.meta.api.objects.replykeyboard.InlineKeyboardMarkup;
 import org.telegram.telegrambots.meta.api.objects.replykeyboard.buttons.InlineKeyboardButton;
 
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 
 public class TelegramAdminHandler {
@@ -18,11 +22,18 @@ public class TelegramAdminHandler {
     private final RestaurantService restaurantService;
     private final Set<Long> adminIds;
 
-    public TelegramAdminHandler(ReviewService reviewService, Set<Long> adminIds) {
+    public TelegramAdminHandler(
+            ReviewService reviewService,
+            Set<Long> adminIds
+    ) {
         this(reviewService, null, adminIds);
     }
 
-    public TelegramAdminHandler(ReviewService reviewService, RestaurantService restaurantService, Set<Long> adminIds) {
+    public TelegramAdminHandler(
+            ReviewService reviewService,
+            RestaurantService restaurantService,
+            Set<Long> adminIds
+    ) {
         this.reviewService = reviewService;
         this.restaurantService = restaurantService;
         this.adminIds = adminIds;
@@ -40,178 +51,278 @@ public class TelegramAdminHandler {
                 || "/add_restaurant".equals(command);
     }
 
-    public BotResponse handleAdminCommand(long userId, ParsedCommand parsed) {
+    public BotResponse handleAdminCommand(
+            long userId,
+            ParsedCommand parsed,
+            Locale locale
+    ) {
         String command = parsed.getCommand();
+
         if (!isAdminCommand(command)) {
             return null;
         }
 
         if (!isAdmin(userId)) {
-            return BotResponse.ofText("У тебя нет доступа к административной панели.");
+            return BotResponse.ofText(
+                    Localization.get("admin.access.denied", locale)
+            );
         }
 
         String args = parsed.getArguments();
 
         switch (command) {
+
             case "/admin":
-                return BotResponse.ofText("""
-                        🛠 Административная панель
-                        
-                        /pending — новые отзывы
-                        /approve ID — одобрить отзыв
-                        /reject ID — отклонить отзыв
-                        /add_restaurant Название | Адрес | Кухня | Блюдо1, Блюдо2 | СреднийЧек — добавить ресторан
-                        """);
+                return BotResponse.ofText(
+                        Localization.get("admin.title", locale)
+                                + "\n\n"
+                                + Localization.get("admin.pending.command", locale)
+                                + "\n"
+                                + Localization.get("admin.approve.command", locale)
+                                + "\n"
+                                + Localization.get("admin.reject.command", locale)
+                                + "\n"
+                                + Localization.get("admin.add.command", locale)
+                );
 
             case "/pending":
-                return getPendingReviewsResponse();
+                return getPendingReviewsResponse(locale);
 
             case "/approve":
                 if (args.isEmpty()) {
-                    return BotResponse.ofText("Укажи ID отзыва: /approve ID");
+                    return BotResponse.ofText(
+                            Localization.get("admin.id.required.approve", locale)
+                    );
                 }
-                return BotResponse.ofText(approveReview(args.split("\\s+")[0]));
+
+                return BotResponse.ofText(
+                        approveReview(args.split("\\s+")[0], locale)
+                );
 
             case "/reject":
                 if (args.isEmpty()) {
-                    return BotResponse.ofText("Укажи ID отзыва: /reject ID");
+                    return BotResponse.ofText(
+                            Localization.get("admin.id.required.reject", locale)
+                    );
                 }
-                return BotResponse.ofText(rejectReview(args.split("\\s+")[0]));
+
+                return BotResponse.ofText(
+                        rejectReview(args.split("\\s+")[0], locale)
+                );
 
             case "/add_restaurant":
                 if (args.isEmpty()) {
-                    return BotResponse.ofText("Формат: /add_restaurant Название | Адрес | Кухня | Блюдо1, Блюдо2 | СреднийЧек");
+                    return BotResponse.ofText(
+                            Localization.get("admin.add.format", locale)
+                    );
                 }
-                return BotResponse.ofText(addRestaurant(args));
+
+                return BotResponse.ofText(
+                        addRestaurant(args, locale)
+                );
 
             default:
                 return null;
         }
     }
 
-    private BotResponse getPendingReviewsResponse() {
+    private BotResponse getPendingReviewsResponse(Locale locale) {
+
         List<Review> reviews = reviewService.getPendingReviews();
 
         if (reviews.isEmpty()) {
-            return BotResponse.ofText("Новых отзывов пока нет.");
+            return BotResponse.ofText(
+                    Localization.get("admin.pending.empty", locale)
+            );
         }
 
         List<BotResponse.OutgoingMessage> messages = new ArrayList<>();
+
         for (Review review : reviews) {
+
             String username = review.getUsername();
+
             if (username == null || username.isBlank()) {
-                username = "Пользователь";
+                username = Localization.get("review.user", locale);
             }
 
-            String text = "📋 Отзыв ожидает модерации\n\n"
-                    + "🆔 ID: " + review.getId() + "\n"
-                    + "🍽 ID ресторана: " + review.getRestaurantId() + "\n"
-                    + "👤 Автор: " + username + "\n"
-                    + "⭐ Оценка: " + review.getRating() + "/5\n"
-                    + "💬 Отзыв: " + review.getText();
+            String text = Localization.get("admin.pending.title", locale)
+                    + "\n\n"
+                    + Localization.get("admin.review.id", locale)
+                    + ": " + review.getId() + "\n"
+                    + Localization.get("admin.restaurant.id", locale)
+                    + ": " + review.getRestaurantId() + "\n"
+                    + Localization.get("admin.author", locale)
+                    + ": " + username + "\n"
+                    + Localization.get("admin.rating", locale)
+                    + ": " + review.getRating() + "/5\n"
+                    + Localization.get("admin.review.text", locale)
+                    + ": " + review.getText();
 
-            InlineKeyboardButton approveButton = new InlineKeyboardButton("✅ Одобрить");
-            approveButton.setCallbackData("approve:" + review.getId());
+            InlineKeyboardButton approveButton =
+                    new InlineKeyboardButton(
+                            Localization.get("admin.approve.button", locale)
+                    );
 
-            InlineKeyboardButton rejectButton = new InlineKeyboardButton("❌ Отклонить");
-            rejectButton.setCallbackData("reject:" + review.getId());
+            approveButton.setCallbackData(
+                    "approve:" + review.getId()
+            );
+
+            InlineKeyboardButton rejectButton =
+                    new InlineKeyboardButton(
+                            Localization.get("admin.reject.button", locale)
+                    );
+
+            rejectButton.setCallbackData(
+                    "reject:" + review.getId()
+            );
 
             InlineKeyboardMarkup keyboard = new InlineKeyboardMarkup();
-            keyboard.setKeyboard(List.of(List.of(approveButton, rejectButton)));
 
-            messages.add(new BotResponse.OutgoingMessage(text, keyboard));
+            keyboard.setKeyboard(
+                    List.of(List.of(approveButton, rejectButton))
+            );
+
+            messages.add(
+                    new BotResponse.OutgoingMessage(text, keyboard)
+            );
         }
 
         return BotResponse.ofMessages(messages);
     }
 
-    private String addRestaurant(String rawArgs) {
+    private String addRestaurant(
+            String rawArgs,
+            Locale locale
+    ) {
         if (restaurantService == null) {
-            return "Сервис ресторанов не настроен.";
+            return Localization.get("admin.service.disabled", locale);
         }
+
         String[] fields = rawArgs.split("\\|");
+
         if (fields.length != 5) {
-            return "Неверный формат. Используй: /add_restaurant Название | Адрес | Кухня | Блюдо1, Блюдо2 | СреднийЧек";
+            return Localization.get("admin.add.format.invalid", locale);
         }
+
         try {
             String name = fields[0].trim();
             String address = fields[1].trim();
             String cuisine = fields[2].trim();
+
             List<String> dishes = Arrays.stream(fields[3].split(","))
                     .map(String::trim)
                     .filter(s -> !s.isEmpty())
                     .toList();
+
             int averageCheck = Integer.parseInt(fields[4].trim());
 
-            Restaurant saved = restaurantService.addRestaurant(name, address, cuisine, dishes, averageCheck);
-            return "✅ Ресторан добавлен! ID: " + saved.getId();
+            Restaurant saved = restaurantService.addRestaurant(
+                    name,
+                    address,
+                    cuisine,
+                    dishes,
+                    averageCheck
+            );
+
+            return Localization.get(
+                    "admin.add.success",
+                    locale,
+                    saved.getId()
+            );
+
         } catch (NumberFormatException e) {
-            return "Средний чек должен быть числом.";
+            return Localization.get("admin.add.price.invalid", locale);
+
         } catch (RuntimeException e) {
-            return "Не удалось добавить ресторан: " + e.getMessage();
+            return Localization.get(
+                    "admin.add.error",
+                    locale,
+                    e.getMessage()
+            );
         }
     }
 
-    public String handleCallback(long userId, String callbackData) {
+    public String handleCallback(
+            long userId,
+            String callbackData,
+            Locale locale
+    ) {
         if (!isAdmin(userId)) {
-            return "У тебя нет доступа к модерации.";
+            return Localization.get("admin.access.moderation", locale);
         }
 
         if (callbackData == null) {
-            return "Некорректная команда.";
+            return Localization.get("admin.callback.invalid", locale);
         }
 
         String[] parts = callbackData.split(":", 2);
 
         if (parts.length != 2) {
-            return "Некорректные данные кнопки.";
+            return Localization.get("admin.callback.data", locale);
         }
 
         String action = parts[0];
         String reviewId = parts[1];
 
         if (action.equals("approve")) {
-            return approveReview(reviewId);
+            return approveReview(reviewId, locale);
         }
 
         if (action.equals("reject")) {
-            return rejectReview(reviewId);
+            return rejectReview(reviewId, locale);
         }
 
-        return "Неизвестное действие.";
+        return Localization.get("admin.callback.unknown", locale);
     }
 
-    private String approveReview(String reviewId) {
+    private String approveReview(
+            String reviewId,
+            Locale locale
+    ) {
         try {
             boolean approved = reviewService.approveReview(reviewId);
 
             if (!approved) {
-                return "Этот отзыв уже был обработан другим администратором.";
+                return Localization.get("admin.review.processed", locale);
             }
 
-            return "✅ Отзыв успешно одобрен.";
+            return Localization.get("admin.approve.success", locale);
 
         } catch (IllegalArgumentException e) {
-            return "Не удалось одобрить отзыв: " + e.getMessage();
+            return Localization.get(
+                    "admin.approve.error",
+                    locale,
+                    e.getMessage()
+            );
+
         } catch (RuntimeException e) {
-            return "Не удалось сохранить решение по отзыву из-за ошибки хранилища.";
+            return Localization.get("admin.storage.error", locale);
         }
     }
 
-    private String rejectReview(String reviewId) {
+    private String rejectReview(
+            String reviewId,
+            Locale locale
+    ) {
         try {
             boolean rejected = reviewService.rejectReview(reviewId);
 
             if (!rejected) {
-                return "Этот отзыв уже был обработан другим администратором.";
+                return Localization.get("admin.review.processed", locale);
             }
 
-            return "❌ Отзыв отклонён.";
+            return Localization.get("admin.reject.success", locale);
 
         } catch (IllegalArgumentException e) {
-            return "Не удалось отклонить отзыв: " + e.getMessage();
+            return Localization.get(
+                    "admin.reject.error",
+                    locale,
+                    e.getMessage()
+            );
+
         } catch (RuntimeException e) {
-            return "Не удалось сохранить решение по отзыву из-за ошибки хранилища.";
+            return Localization.get("admin.storage.error", locale);
         }
     }
 }
