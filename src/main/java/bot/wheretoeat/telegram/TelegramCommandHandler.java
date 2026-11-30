@@ -1,15 +1,22 @@
+
 package bot.wheretoeat.telegram;
 
+import bot.wheretoeat.i18n.Localization;
 import bot.wheretoeat.model.Restaurant;
 
+import org.telegram.telegrambots.meta.api.objects.replykeyboard.InlineKeyboardMarkup;
+import org.telegram.telegrambots.meta.api.objects.replykeyboard.buttons.InlineKeyboardButton;
+
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeUnit;
 
 public class TelegramCommandHandler {
 
-    private static final long SESSION_TTL_MILLIS = TimeUnit.MINUTES.toMillis(30);
+    private static final long SESSION_TTL_MILLIS =
+            TimeUnit.MINUTES.toMillis(30);
 
     private final TelegramHelpHandler helpHandler;
     private final TelegramRestaurantHandler restaurantHandler;
@@ -18,7 +25,8 @@ public class TelegramCommandHandler {
     private final TelegramAdminHandler adminHandler;
     private final String botUsername;
 
-    private final Map<UserSession.SessionKey, UserSession> sessions = new ConcurrentHashMap<>();
+    private final Map<UserSession.SessionKey, UserSession> sessions =
+            new ConcurrentHashMap<>();
 
     public TelegramCommandHandler(
             TelegramHelpHandler helpHandler,
@@ -27,7 +35,14 @@ public class TelegramCommandHandler {
             TelegramReviewHandler reviewHandler,
             TelegramAdminHandler adminHandler
     ) {
-        this(helpHandler, restaurantHandler, filterHandler, reviewHandler, adminHandler, "Where_ToEat_bot");
+        this(
+                helpHandler,
+                restaurantHandler,
+                filterHandler,
+                reviewHandler,
+                adminHandler,
+                "Where_ToEat_bot"
+        );
     }
 
     public TelegramCommandHandler(
@@ -46,109 +61,337 @@ public class TelegramCommandHandler {
         this.botUsername = botUsername;
     }
 
-    public BotResponse routeMessage(long chatId, long userId, String username, String text) {
+    public BotResponse routeMessage(
+            long chatId,
+            long userId,
+            String username,
+            String text,
+            String languageCode
+    ) {
+        Locale defaultLocale = Localization.getLocale(languageCode);
+
         if (text == null || text.isBlank()) {
-            return BotResponse.ofText("Напиши /help для просмотра команд.");
+            return BotResponse.ofText(
+                    Localization.get("help.hint", defaultLocale)
+            );
         }
 
         ParsedCommand parsed = ParsedCommand.parse(text);
-        if (parsed.isCommand() && parsed.isAddressedToOtherBot(botUsername)) {
+
+        if (parsed.isCommand()
+                && parsed.isAddressedToOtherBot(botUsername)) {
             return BotResponse.empty();
         }
 
         UserSession session = getOrCreateSession(chatId, userId);
 
         synchronized (session) {
+
+            // Определяем язык только при первом обращении
+            if (session.getLocale() == null) {
+                session.setLocale(defaultLocale);
+            }
+
+            Locale locale = session.getLocale();
+
             if (parsed.isCommand()) {
+
                 String cmd = parsed.getCommand();
-                if ("/help".equals(cmd)) {
-                    return BotResponse.ofText(helpHandler.getHelpMessage());
+
+                if ("/language".equals(cmd)) {
+                    return createLanguageMenu(locale);
                 }
-                if ("/cancel".equals(cmd)) {
-                    boolean wasWritingReview = session.isWritingReview();
-                    session.cancelCurrentStep();
+
+                if ("/help".equals(cmd)) {
                     return BotResponse.ofText(
-                            wasWritingReview
-                                    ? "Написание отзыва отменено."
-                                    : "Текущий выбор отменён. Напиши /filters."
+                            helpHandler.getHelpMessage(locale)
+                    );
+                }
+
+                if ("/cancel".equals(cmd)) {
+
+                    boolean wasWritingReview = session.isWritingReview();
+
+                    session.cancelCurrentStep();
+
+                    return BotResponse.ofText(
+                            Localization.get(
+                                    wasWritingReview
+                                            ? "error.cancel.review"
+                                            : "error.cancel",
+                                    locale
+                            )
+                                    + "\n"
+                                    + Localization.get("error.cancel.hint", locale)
                     );
                 }
             }
 
-            if (parsed.isCommand() && adminHandler.isAdminCommand(parsed.getCommand())) {
-                return adminHandler.handleAdminCommand(userId, parsed);
+            if (parsed.isCommand()
+                    && adminHandler.isAdminCommand(parsed.getCommand())) {
+
+                return adminHandler.handleAdminCommand(
+                        userId,
+                        parsed,
+                        locale
+                );
             }
 
             if (session.isWritingReview()) {
+
                 if (parsed.isCommand()) {
                     return BotResponse.ofText(
-                            "Сначала заверши написание отзыва или напиши /cancel для отмены."
+                            Localization.get("error.finish.review", locale)
                     );
                 }
+
                 return BotResponse.ofText(
-                        reviewHandler.handleReviewStep(session, userId, username, parsed.getRawText())
+                        reviewHandler.handleReviewStep(
+                                session,
+                                userId,
+                                username,
+                                parsed.getRawText(),
+                                locale
+                        )
                 );
             }
 
             if (parsed.isCommand()) {
+
                 return switch (parsed.getCommand()) {
-                    case "/start" -> BotResponse.ofText(helpHandler.getStartMessage());
-                    case "/all" -> BotResponse.ofText(restaurantHandler.getAllRestaurantsMessage());
-                    case "/reviews" -> BotResponse.ofText(reviewHandler.handleReviewsCommand(parsed.getArguments()));
-                    case "/write_review" -> BotResponse.ofText(reviewHandler.startReview(session, parsed.getArguments()));
-                    case "/filters", "/cuisine", "/dish", "/price", "/search", "/reset" ->
-                            filterHandler.handleCommand(session, parsed);
-                    default -> BotResponse.ofText(helpHandler.getUnknownCommandMessage());
+
+                    case "/start" ->
+                            BotResponse.ofText(
+                                    helpHandler.getStartMessage(locale)
+                            );
+
+                    case "/all" ->
+                            BotResponse.ofText(
+                                    restaurantHandler.getAllRestaurantsMessage(locale)
+                            );
+
+                    case "/reviews" ->
+                            BotResponse.ofText(
+                                    reviewHandler.handleReviewsCommand(
+                                            parsed.getArguments(),
+                                            locale
+                                    )
+                            );
+
+                    case "/write_review" ->
+                            BotResponse.ofText(
+                                    reviewHandler.startReview(
+                                            session,
+                                            parsed.getArguments(),
+                                            locale
+                                    )
+                            );
+
+                    case "/filters", "/cuisine", "/dish",
+                         "/price", "/search", "/reset" ->
+
+                            filterHandler.handleCommand(
+                                    session,
+                                    parsed,
+                                    locale
+                            );
+
+                    default ->
+                            BotResponse.ofText(
+                                    helpHandler.getUnknownCommandMessage(locale)
+                            );
                 };
             }
 
-            return filterHandler.handleStepInput(session, parsed.getRawText());
+            return filterHandler.handleStepInput(
+                    session,
+                    parsed.getRawText(),
+                    locale
+            );
         }
     }
 
-    public BotResponse routeCallback(long chatId, long userId, String callbackData) {
+    private BotResponse createLanguageMenu(Locale locale) {
+
+        InlineKeyboardButton russianButton =
+                new InlineKeyboardButton(
+                        Localization.get("language.ru", locale)
+                );
+
+        russianButton.setCallbackData("language:ru");
+
+        InlineKeyboardButton englishButton =
+                new InlineKeyboardButton(
+                        Localization.get("language.en", locale)
+                );
+
+        englishButton.setCallbackData("language:en");
+
+        InlineKeyboardMarkup keyboard = new InlineKeyboardMarkup();
+
+        keyboard.setKeyboard(
+                List.of(
+                        List.of(russianButton),
+                        List.of(englishButton)
+                )
+        );
+
+        return BotResponse.ofMessage(
+                Localization.get("language.choose", locale),
+                keyboard
+        );
+    }
+
+    public BotResponse routeCallback(
+            long chatId,
+            long userId,
+            String callbackData,
+            String languageCode
+    ) {
         if (callbackData == null || callbackData.isBlank()) {
-            return BotResponse.ofCallback("Некорректная команда.");
+            return BotResponse.ofCallback(
+                    Localization.get(
+                            "admin.callback.invalid",
+                            Localization.getLocale(languageCode)
+                    )
+            );
         }
 
         UserSession session = getOrCreateSession(chatId, userId);
 
         synchronized (session) {
+
+            if (session.getLocale() == null) {
+                session.setLocale(
+                        Localization.getLocale(languageCode)
+                );
+            }
+
+            // Ручное переключение языка
+            if (callbackData.startsWith("language:")) {
+
+                String language = callbackData.substring(
+                        "language:".length()
+                );
+
+                if (language.equals("ru")) {
+                    session.setLocale(
+                            Locale.forLanguageTag("ru")
+                    );
+                } else if (language.equals("en")) {
+                    session.setLocale(Locale.ENGLISH);
+                } else {
+                    return BotResponse.ofCallback(
+                            Localization.get(
+                                    "admin.callback.invalid",
+                                    session.getLocale()
+                            )
+                    );
+                }
+
+                Locale newLocale = session.getLocale();
+
+                return BotResponse.ofCallbackAndMessages(
+                        Localization.get("language.changed", newLocale),
+                        List.of(
+                                new BotResponse.OutgoingMessage(
+                                        Localization.get(
+                                                "language.changed",
+                                                newLocale
+                                        )
+                                )
+                        )
+                );
+            }
+
+            Locale locale = session.getLocale();
+
+            // Оставление отзыва из карточки ресторана
             if (callbackData.startsWith("restaurant_review:")) {
-                String restaurantId = callbackData.substring("restaurant_review:".length());
-                List<Restaurant> lastResults = session.getLastSearchResults();
+
+                String restaurantId = callbackData.substring(
+                        "restaurant_review:".length()
+                );
+
+                List<Restaurant> lastResults =
+                        session.getLastSearchResults();
 
                 if (lastResults.isEmpty()) {
-                    String msg = "Сначала выполни поиск ресторанов командой /search.";
-                    return BotResponse.ofCallbackAndMessages(msg, List.of(new BotResponse.OutgoingMessage(msg)));
+                    String msg = Localization.get(
+                            "filter.search.empty",
+                            locale
+                    );
+
+                    return BotResponse.ofCallbackAndMessages(
+                            msg,
+                            List.of(new BotResponse.OutgoingMessage(msg))
+                    );
                 }
 
                 boolean restaurantWasFound = lastResults.stream()
                         .anyMatch(r -> restaurantId.equals(r.getId()));
+
                 if (!restaurantWasFound) {
-                    String msg = "Этот ресторан не найден в твоих последних результатах поиска. Выполни /search ещё раз.";
-                    return BotResponse.ofCallbackAndMessages(msg, List.of(new BotResponse.OutgoingMessage(msg)));
+
+                    String msg = Localization.get(
+                            "review.not.found",
+                            locale
+                    );
+
+                    return BotResponse.ofCallbackAndMessages(
+                            msg,
+                            List.of(new BotResponse.OutgoingMessage(msg))
+                    );
                 }
 
-                String startText = reviewHandler.startReview(session, restaurantId);
+                String startText = reviewHandler.startReview(
+                        session,
+                        restaurantId,
+                        locale
+                );
+
                 return BotResponse.ofCallbackAndMessages(
-                        "Открываем написание отзыва.",
-                        List.of(new BotResponse.OutgoingMessage(startText))
+                        Localization.get("review.rating.choose", locale),
+                        List.of(
+                                new BotResponse.OutgoingMessage(startText)
+                        )
                 );
             }
 
-            String adminCallbackAnswer = adminHandler.handleCallback(userId, callbackData);
+            // Кнопки административной панели
+            String adminCallbackAnswer = adminHandler.handleCallback(
+                    userId,
+                    callbackData,
+                    locale
+            );
+
             return BotResponse.ofCallback(adminCallbackAnswer);
         }
     }
 
-    private UserSession getOrCreateSession(long chatId, long userId) {
+    private UserSession getOrCreateSession(
+            long chatId,
+            long userId
+    ) {
         long now = System.currentTimeMillis();
-        sessions.entrySet().removeIf(entry -> entry.getValue().isExpired(now, SESSION_TTL_MILLIS));
 
-        UserSession.SessionKey key = new UserSession.SessionKey(chatId, userId);
-        UserSession session = sessions.computeIfAbsent(key, k -> new UserSession());
+        sessions.entrySet().removeIf(
+                entry -> entry.getValue().isExpired(
+                        now,
+                        SESSION_TTL_MILLIS
+                )
+        );
+
+        UserSession.SessionKey key =
+                new UserSession.SessionKey(chatId, userId);
+
+        UserSession session = sessions.computeIfAbsent(
+                key,
+                k -> new UserSession()
+        );
+
         session.touch(now);
+
         return session;
     }
 }
