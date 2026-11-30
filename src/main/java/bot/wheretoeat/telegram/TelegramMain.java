@@ -108,7 +108,8 @@ public class TelegramMain {
                     new BotCommand("write_review", "Написать отзыв"),
                     new BotCommand("reset", "Сбросить фильтры"),
                     new BotCommand("cancel", "Отменить выбор"),
-                    new BotCommand("admin", "Панель администратора")
+                    new BotCommand("admin", "Панель администратора"),
+                    new BotCommand("language", "Изменить язык")
             ));
             bot.execute(setMyCommands);
             System.out.println("Telegram-бот запущен.");
