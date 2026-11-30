@@ -1,11 +1,13 @@
 
 package bot.wheretoeat.telegram;
 
+import bot.wheretoeat.i18n.Localization;
 import bot.wheretoeat.model.Restaurant;
 import bot.wheretoeat.service.RestaurantService;
+import bot.wheretoeat.service.commands.FindAllRestaurantsCommand;
 
 import java.util.List;
-import bot.wheretoeat.service.commands.FindAllRestaurantsCommand;
+import java.util.Locale;
 
 public class TelegramRestaurantHandler {
 
@@ -17,18 +19,21 @@ public class TelegramRestaurantHandler {
         this.service = service;
     }
 
-    public String getAllRestaurantsMessage() {
-        return formatRestaurants(new FindAllRestaurantsCommand(service).execute(), "Список заведений");
+    public String getAllRestaurantsMessage(Locale locale) {
+        return formatRestaurants(
+                new FindAllRestaurantsCommand(service).execute(),
+                Localization.get("restaurant.list.title", locale),
+                locale
+        );
     }
 
-    // TODO(refactor P2): Использовать одно форматирование карточки здесь и в TelegramBot;
-    // заменить обрезание /all и неограниченную отправку /search страницами с доступом к остатку.
     public String formatRestaurants(
             List<Restaurant> restaurants,
-            String title
+            String title,
+            Locale locale
     ) {
         if (restaurants == null || restaurants.isEmpty()) {
-            return "По заданным условиям заведений не найдено.";
+            return Localization.get("restaurant.empty", locale);
         }
 
         StringBuilder result = new StringBuilder();
@@ -37,19 +42,23 @@ public class TelegramRestaurantHandler {
         int count = 0;
 
         for (Restaurant restaurant : restaurants) {
+
             String text = (count + 1) + ". "
                     + restaurant.getName() + "\n"
-                    + "📍 Адрес: " + restaurant.getAddress() + "\n"
-                    + "🌍 Кухня: " + restaurant.getCuisine() + "\n"
-                    + "🍽 Блюда: "
-                    + String.join(", ", restaurant.getDishes()) + "\n"
-                    + "💰 Средний чек: "
-                    + restaurant.getAverageCheck() + " ₽\n\n";
+                    + Localization.get("restaurant.address", locale)
+                    + ": " + restaurant.getAddress() + "\n"
+                    + Localization.get("restaurant.cuisine", locale)
+                    + ": " + restaurant.getCuisine() + "\n"
+                    + Localization.get("restaurant.dishes", locale)
+                    + ": " + String.join(", ", restaurant.getDishes()) + "\n"
+                    + Localization.get("restaurant.average_check", locale)
+                    + ": " + restaurant.getAverageCheck() + " "
+                    + Localization.get("restaurant.currency", locale)
+                    + "\n\n";
 
             if (result.length() + text.length() > MAX_MESSAGE_LENGTH) {
                 result.append(
-                        "Список сокращён: не все заведения "
-                                + "поместились в одно сообщение."
+                        Localization.get("restaurant.list.limited", locale)
                 );
                 break;
             }
