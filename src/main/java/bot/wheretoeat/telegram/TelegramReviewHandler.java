@@ -1,63 +1,99 @@
+
 package bot.wheretoeat.telegram;
 
+import bot.wheretoeat.i18n.Localization;
 import bot.wheretoeat.model.Restaurant;
 import bot.wheretoeat.model.Review;
 import bot.wheretoeat.service.RestaurantService;
 import bot.wheretoeat.service.ReviewService;
 
 import java.util.List;
+import java.util.Locale;
 
 public class TelegramReviewHandler {
 
     private final ReviewService reviewService;
     private final RestaurantService restaurantService;
 
-    public TelegramReviewHandler(ReviewService reviewService, RestaurantService restaurantService) {
+    public TelegramReviewHandler(
+            ReviewService reviewService,
+            RestaurantService restaurantService
+    ) {
         this.reviewService = reviewService;
         this.restaurantService = restaurantService;
     }
 
-    // TODO(refactor P2): Показывать отзывы страницами; добавить кнопку просмотра в карточку ресторана,
-    // чтобы пользователю не приходилось угадывать ID. Среднее считать без повторной загрузки списка.
-    public String handleReviewsCommand(String arguments) {
+    public String handleReviewsCommand(String arguments, Locale locale) {
         String restaurantId = arguments == null ? "" : arguments.trim();
 
         if (restaurantId.isEmpty()) {
-            return "Укажи ID ресторана.\n" + "Формат команды: /reviews ID";
+            return Localization.get("review.id.required", locale)
+                    + "\n"
+                    + Localization.get("review.id.format", locale);
         }
 
         Restaurant restaurant = findRestaurant(restaurantId);
 
         if (restaurant == null) {
-            return "Ресторан не найден.";
+            return Localization.get("review.not.found", locale);
         }
 
-        List<Review> reviews = reviewService.getApprovedReviews(restaurantId);
+        List<Review> reviews =
+                reviewService.getApprovedReviews(restaurantId);
 
-        double averageRating = reviewService.getAverageRating(restaurantId);
+        double averageRating =
+                reviewService.getAverageRating(restaurantId);
 
         StringBuilder result = new StringBuilder();
 
-        result.append("⭐ Отзывы о ресторане ").append(restaurant.getName()).append("\n\n");
+        result.append(
+                Localization.get(
+                        "review.title",
+                        locale,
+                        restaurant.getName()
+                )
+        ).append("\n\n");
 
         if (reviews.isEmpty()) {
-            result.append("Пока нет опубликованных отзывов.\n");
+            result.append(
+                    Localization.get("review.empty", locale)
+            ).append("\n");
         } else {
-            result.append(String.format(java.util.Locale.US, "Средняя оценка: %.1f из 5\n", averageRating));
+            String average = String.format(
+                    locale,
+                    "%.1f",
+                    averageRating
+            );
 
-            result.append("Количество отзывов: ").append(reviews.size()).append("\n\n");
+            result.append(
+                    Localization.get("review.average", locale, average)
+            ).append("\n");
+
+            result.append(
+                    Localization.get("review.count", locale, reviews.size())
+            ).append("\n\n");
 
             for (Review review : reviews) {
+
                 String username = review.getUsername();
 
                 if (username == null || username.isBlank()) {
-                    username = "Пользователь";
+                    username = Localization.get("review.user", locale);
                 }
 
                 result.append("👤 ").append(username).append("\n");
 
-                result.append("⭐ ").append(review.getRating()).append(" из 5\n");
+                result.append(
+                        "⭐ "
+                ).append(
+                        Localization.get(
+                                "review.rating",
+                                locale,
+                                review.getRating()
+                        )
+                ).append("\n");
 
+                // Комментарий пользователя оставляем без перевода
                 result.append(review.getText()).append("\n\n");
             }
         }
@@ -65,41 +101,77 @@ public class TelegramReviewHandler {
         return result.toString();
     }
 
-    public String startReview(UserSession session, String arguments) {
-        String restaurantId = arguments == null ? "" : arguments.trim();
+    public String startReview(
+            UserSession session,
+            String arguments,
+            Locale locale
+    ) {
+        String restaurantId =
+                arguments == null ? "" : arguments.trim();
+
         if (restaurantId.isEmpty()) {
-            return "Укажи ID ресторана.\n" + "Формат: /write_review ID";
+            return Localization.get("review.id.required", locale)
+                    + "\n"
+                    + Localization.get("review.write.format", locale);
         }
+
         Restaurant restaurant = findRestaurant(restaurantId);
+
         if (restaurant == null) {
-            return "Ресторан не найден. Проверь ID.";
+            return Localization.get("review.not.found", locale);
         }
+
         session.startReview(restaurantId);
-        return "Ты собираешься оставить отзыв о ресторане " + restaurant.getName() + ".\n\n" + "Поставь оценку от 1 до 5.";
+
+        return Localization.get(
+                "review.write.start",
+                locale,
+                restaurant.getName()
+        ) + "\n\n"
+                + Localization.get("review.rating.choose", locale);
     }
 
-    public String handleReviewStep(UserSession session, long userId, String username, String text) {
+    public String handleReviewStep(
+            UserSession session,
+            long userId,
+            String username,
+            String text,
+            Locale locale
+    ) {
         if (session.getStep() == UserSession.Step.REVIEW_RATING) {
+
             try {
                 int rating = Integer.parseInt(text.trim());
+
                 if (rating < 1 || rating > 5) {
-                    return "Оценка должна быть от 1 до 5. Попробуй ещё раз.";
+                    return Localization.get("review.rating.invalid", locale);
                 }
+
                 session.setReviewRating(rating);
                 session.setStep(UserSession.Step.REVIEW_TEXT);
-                return "Ты поставил оценку " + rating + " из 5.\n\n" + "Теперь напиши текст отзыва.";
+
+                return Localization.get(
+                        "review.rating.saved",
+                        locale,
+                        rating
+                ) + "\n\n"
+                        + Localization.get("review.text.choose", locale);
+
             } catch (NumberFormatException e) {
-                return "Пожалуйста, отправь число от 1 до 5.";
+                return Localization.get("review.rating.number", locale);
             }
         }
 
         if (session.getStep() == UserSession.Step.REVIEW_TEXT) {
+
             String comment = text.trim();
+
             if (comment.isEmpty()) {
-                return "Текст отзыва не может быть пустым. Напиши комментарий ещё раз.";
+                return Localization.get("review.text.empty", locale);
             }
 
             session.setReviewDraftText(comment);
+
             try {
                 reviewService.addReview(
                         session.getReviewRestaurantId(),
@@ -108,14 +180,23 @@ public class TelegramReviewHandler {
                         session.getReviewRating(),
                         comment
                 );
+
                 session.clearReview();
-                return "Спасибо за отзыв! ⭐\n\n"
-                        + "Твой отзыв отправлен администраторам на модерацию.";
+
+                return Localization.get("review.thanks", locale)
+                        + "\n\n"
+                        + Localization.get("review.moderation", locale);
+
             } catch (IllegalArgumentException e) {
-                return "Не удалось сохранить отзыв: " + e.getMessage()
-                        + "\nИсправь текст или отправь /cancel для отмены.";
+                return Localization.get(
+                        "review.save.error",
+                        locale,
+                        e.getMessage()
+                ) + "\n"
+                        + Localization.get("review.save.retry", locale);
+
             } catch (RuntimeException e) {
-                return "Ошибка записи отзыва. Черновик сохранён — попробуй отправить текст ещё раз или нажми /cancel.";
+                return Localization.get("review.write.error", locale);
             }
         }
 
