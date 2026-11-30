@@ -1,4 +1,3 @@
-
 package bot.wheretoeat.i18n;
 
 import java.text.MessageFormat;
@@ -16,7 +15,6 @@ public final class Localization {
     private Localization() {
     }
 
-    // Определяем поддерживаемый язык по языковому коду Telegram
     public static Locale getLocale(String languageCode) {
 
         if (languageCode == null || languageCode.isBlank()) {
@@ -36,11 +34,9 @@ public final class Localization {
             return Locale.forLanguageTag("ru");
         }
 
-        // Если язык не поддерживается, используем русский
         return DEFAULT_LOCALE;
     }
 
-    // Получаем перевод по ключу
     public static String get(String key, Locale locale) {
 
         Locale selectedLocale =
@@ -52,12 +48,10 @@ public final class Localization {
         try {
             return bundle.getString(key);
         } catch (MissingResourceException e) {
-            // Если перевод отсутствует, возвращаем сам ключ
             return key;
         }
     }
 
-    // Получаем перевод с подстановкой параметров
     public static String get(
             String key,
             Locale locale,
