@@ -21,7 +21,6 @@ public class TelegramHandlersTest {
     private static final long ADMIN_ID = 100L;
     private static final long USER_ID = 200L;
     private static final long CHAT_ID = 300L;
-
     private MemoryRestaurants restaurantRepo;
     private MemoryReviews reviewRepo;
     private RestaurantService restaurantService;
@@ -48,102 +47,110 @@ public class TelegramHandlersTest {
 
     @Test
     void ignoresCommandsAddressedToAnotherBot() {
-        BotResponse response = commandHandler.routeMessage(CHAT_ID, USER_ID, "user", "/help@AnotherBot");
+        BotResponse response = route(CHAT_ID, USER_ID, "user", "/help@AnotherBot");
         assertTrue(response.getMessages().isEmpty());
         assertNull(response.getCallbackAnswer());
     }
 
     @Test
     void handlesBasicHelpStartAllAndUnknownCommands() {
-        String startText = commandHandler.routeMessage(CHAT_ID, USER_ID, "user", "/start").getMessages().getFirst().text();
+        String startText = route(CHAT_ID, USER_ID, "user", "/start").getMessages().getFirst().text();
         assertTrue(startText.contains("Добро пожаловать"));
 
-        String helpText = commandHandler.routeMessage(CHAT_ID, USER_ID, "user", "/help").getMessages().getFirst().text();
+        String helpText = route(CHAT_ID, USER_ID, "user", "/help").getMessages().getFirst().text();
         assertTrue(helpText.contains("/filters"));
 
-        String allText = commandHandler.routeMessage(CHAT_ID, USER_ID, "user", "/all").getMessages().getFirst().text();
+        String allText = route(CHAT_ID, USER_ID, "user", "/all").getMessages().getFirst().text();
         assertTrue(allText.contains("Tokyo"));
         assertTrue(allText.contains("Roma"));
 
-        String unknownText = commandHandler.routeMessage(CHAT_ID, USER_ID, "user", "/abracadabra").getMessages().getFirst().text();
+        String unknownText = route(CHAT_ID, USER_ID, "user", "/abracadabra").getMessages().getFirst().text();
         assertTrue(unknownText.contains("Неизвестная команда"));
     }
 
     @Test
     void filterAndSearchFlowFindsRestaurantsAndAttachesReviewKeyboard() {
-        BotResponse cuisinePrompt = commandHandler.routeMessage(CHAT_ID, USER_ID, "user", "/cuisine");
+        BotResponse cuisinePrompt = route(CHAT_ID, USER_ID, "user", "/cuisine");
         assertTrue(cuisinePrompt.getMessages().getFirst().text().contains("1 — Italian"));
 
-        BotResponse cuisineSelected = commandHandler.routeMessage(CHAT_ID, USER_ID, "user", "2");
+        BotResponse cuisineSelected = route(CHAT_ID, USER_ID, "user", "2");
         assertTrue(cuisineSelected.getMessages().getFirst().text().contains("Japanese"));
 
-        commandHandler.routeMessage(CHAT_ID, USER_ID, "user", "/price");
-        BotResponse badPrice = commandHandler.routeMessage(CHAT_ID, USER_ID, "user", "1500-1000");
+        route(CHAT_ID, USER_ID, "user", "/price");
+        BotResponse badPrice = route(CHAT_ID, USER_ID, "user", "1500-1000");
         assertTrue(badPrice.getMessages().getFirst().text().contains("Минимальная цена"));
 
-        BotResponse validPrice = commandHandler.routeMessage(CHAT_ID, USER_ID, "user", "1000-1500");
+        BotResponse validPrice = route(CHAT_ID, USER_ID, "user", "1000-1500");
         assertTrue(validPrice.getMessages().getFirst().text().contains("сохранён"));
 
-        BotResponse searchResponse = commandHandler.routeMessage(CHAT_ID, USER_ID, "user", "/search");
+        BotResponse searchResponse = route(CHAT_ID, USER_ID, "user", "/search");
         assertEquals(2, searchResponse.getMessages().size());
         assertTrue(searchResponse.getMessages().get(0).text().contains("Найдено заведений: 1"));
         assertTrue(searchResponse.getMessages().get(1).text().contains("Tokyo"));
         assertNotNull(searchResponse.getMessages().get(1).keyboard());
 
-        BotResponse resetResponse = commandHandler.routeMessage(CHAT_ID, USER_ID, "user", "/reset");
+        BotResponse resetResponse = route(CHAT_ID, USER_ID, "user", "/reset");
         assertTrue(resetResponse.getMessages().getFirst().text().contains("сброшены"));
     }
 
     @Test
     void reviewWorkflowViaCallbackAndModerationByAdmin() {
-        BotResponse prematureCallback = commandHandler.routeCallback(CHAT_ID, USER_ID, "restaurant_review:r1");
+        BotResponse prematureCallback = callback(CHAT_ID, USER_ID, "restaurant_review:r1");
         assertTrue(prematureCallback.getCallbackAnswer().contains("/search"));
 
-        commandHandler.routeMessage(CHAT_ID, USER_ID, "user", "/search");
+        route(CHAT_ID, USER_ID, "user", "/search");
 
-        BotResponse reviewCallback = commandHandler.routeCallback(CHAT_ID, USER_ID, "restaurant_review:r1");
+        BotResponse reviewCallback = callback(CHAT_ID, USER_ID, "restaurant_review:r1");
         assertEquals("Открываем написание отзыва.", reviewCallback.getCallbackAnswer());
         assertTrue(reviewCallback.getMessages().getFirst().text().contains("Tokyo"));
 
-        BotResponse blockedCmd = commandHandler.routeMessage(CHAT_ID, USER_ID, "user", "/all");
+        BotResponse blockedCmd = route(CHAT_ID, USER_ID, "user", "/all");
         assertTrue(blockedCmd.getMessages().getFirst().text().contains("/cancel"));
 
-        BotResponse invalidRating = commandHandler.routeMessage(CHAT_ID, USER_ID, "user", "10");
+        BotResponse invalidRating = route(CHAT_ID, USER_ID, "user", "10");
         assertTrue(invalidRating.getMessages().getFirst().text().contains("от 1 до 5"));
 
-        BotResponse validRating = commandHandler.routeMessage(CHAT_ID, USER_ID, "user", "5");
+        BotResponse validRating = route(CHAT_ID, USER_ID, "user", "5");
         assertTrue(validRating.getMessages().getFirst().text().contains("текст отзыва"));
 
-        BotResponse submitted = commandHandler.routeMessage(CHAT_ID, USER_ID, "user", "Отличный рамен!");
+        BotResponse submitted = route(CHAT_ID, USER_ID, "user", "Отличный рамен!");
         assertTrue(submitted.getMessages().getFirst().text().contains("модерацию"));
         assertEquals(1, reviewService.getPendingReviews().size());
 
-        BotResponse denied = commandHandler.routeMessage(CHAT_ID, USER_ID, "user", "/pending");
+        BotResponse denied = route(CHAT_ID, USER_ID, "user", "/pending");
         assertTrue(denied.getMessages().getFirst().text().contains("нет доступа"));
 
-        BotResponse pendingList = commandHandler.routeMessage(CHAT_ID, ADMIN_ID, "admin", "/pending");
+        BotResponse pendingList = route(CHAT_ID, ADMIN_ID, "admin", "/pending");
         assertEquals(1, pendingList.getMessages().size());
         assertNotNull(pendingList.getMessages().getFirst().keyboard());
 
         String reviewId = reviewService.getPendingReviews().getFirst().getId();
-        BotResponse approveCallback = commandHandler.routeCallback(CHAT_ID, ADMIN_ID, "approve:" + reviewId);
+        BotResponse approveCallback = callback(CHAT_ID, ADMIN_ID, "approve:" + reviewId);
         assertTrue(approveCallback.getCallbackAnswer().contains("одобрен"));
 
-        BotResponse reviewsList = commandHandler.routeMessage(CHAT_ID, USER_ID, "user", "/reviews r1");
+        BotResponse reviewsList = route(CHAT_ID, USER_ID, "user", "/reviews r1");
         String reviewsText = reviewsList.getMessages().getFirst().text();
-        assertTrue(reviewsText.contains("5.0 из 5"));
+        assertTrue(reviewsText.contains("5,0 из 5"));
         assertTrue(reviewsText.contains("Отличный рамен!"));
     }
 
     @Test
     void adminCanAddRestaurantAndCancelStopsActiveStep() {
-        BotResponse added = commandHandler.routeMessage(CHAT_ID, ADMIN_ID, "admin", "/add_restaurant Tbilisi | Lenina 10 | Georgian | Khinkali, Khachapuri | 1100");
+        BotResponse added = route(CHAT_ID, ADMIN_ID, "admin", "/add_restaurant Tbilisi | Lenina 10 | Georgian | Khinkali, Khachapuri | 1100");
         assertTrue(added.getMessages().getFirst().text().contains("Ресторан добавлен"));
         assertEquals(3, restaurantService.findAll().size());
 
-        commandHandler.routeMessage(CHAT_ID, USER_ID, "user", "/write_review r1");
-        BotResponse cancelled = commandHandler.routeMessage(CHAT_ID, USER_ID, "user", "/cancel");
+        route(CHAT_ID, USER_ID, "user", "/write_review r1");
+        BotResponse cancelled = route(CHAT_ID, USER_ID, "user", "/cancel");
         assertTrue(cancelled.getMessages().getFirst().text().contains("отменено"));
+    }
+
+    private BotResponse route(long chatId, long userId, String username, String text) {
+        return commandHandler.routeMessage(chatId, userId, username, text, "ru");
+    }
+
+    private BotResponse callback(long chatId, long userId, String data) {
+        return commandHandler.routeCallback(chatId, userId, data, "ru");
     }
 
     private static class MemoryReviews implements ReviewRepository {
