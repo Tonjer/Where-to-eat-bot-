@@ -317,7 +317,7 @@ public class TelegramCommandHandler {
 
                 if (lastResults.isEmpty()) {
                     String msg = Localization.get(
-                            "filter.search.empty",
+                            "restaurant.review.search_first",
                             locale
                     );
 
@@ -350,7 +350,7 @@ public class TelegramCommandHandler {
                 );
 
                 return BotResponse.ofCallbackAndMessages(
-                        Localization.get("review.rating.choose", locale),
+                        Localization.get("restaurant.review.opening", locale),
                         List.of(
                                 new BotResponse.OutgoingMessage(startText)
                         )
