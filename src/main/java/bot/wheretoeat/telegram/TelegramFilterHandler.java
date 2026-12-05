@@ -1,4 +1,3 @@
-
 package bot.wheretoeat.telegram;
 
 import bot.wheretoeat.i18n.Localization;
