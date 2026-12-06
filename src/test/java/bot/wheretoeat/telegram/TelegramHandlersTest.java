@@ -135,6 +135,15 @@ public class TelegramHandlersTest {
     }
 
     @Test
+    void chosenLanguageIsRememberedInAnotherSession() {
+        commandHandler.routeCallback(CHAT_ID, USER_ID, "language:en", "ru");
+
+        // другой чат = новая сессия, но тот же пользователь
+        String help = commandHandler.routeMessage(CHAT_ID + 1, USER_ID, "user", "/help", "ru")
+                .getMessages().getFirst().text();
+
+        assertTrue(help.contains("Main commands"));
+    }
     void adminCanAddRestaurantAndCancelStopsActiveStep() {
         BotResponse added = route(CHAT_ID, ADMIN_ID, "admin", "/add_restaurant Tbilisi | Lenina 10 | Georgian | Khinkali, Khachapuri | 1100");
         assertTrue(added.getMessages().getFirst().text().contains("Ресторан добавлен"));

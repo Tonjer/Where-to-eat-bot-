@@ -24,8 +24,10 @@ public class TelegramCommandHandler {
     private final TelegramAdminHandler adminHandler;
     private final String botUsername;
 
-    private final Map<UserSession.SessionKey, UserSession> sessions =
-            new ConcurrentHashMap<>();
+    private final Map<UserSession.SessionKey, UserSession> sessions = new ConcurrentHashMap<>();
+
+    //здесб выбранный язык живёт дольше сессии, но только до перезапуска бота
+    private final Map<Long, String> savedLanguages = new ConcurrentHashMap<>();
 
     public TelegramCommandHandler(
             TelegramHelpHandler helpHandler,
@@ -60,6 +62,11 @@ public class TelegramCommandHandler {
         this.botUsername = botUsername;
     }
 
+    public Locale resolveLocale(long userId, String telegramLanguageCode) {
+        String saved = savedLanguages.get(userId);
+        return Localization.getLocale(saved != null ? saved : telegramLanguageCode);
+    }
+
     public BotResponse routeMessage(
             long chatId,
             long userId,
@@ -67,7 +74,7 @@ public class TelegramCommandHandler {
             String text,
             String languageCode
     ) {
-        Locale defaultLocale = Localization.getLocale(languageCode);
+        Locale defaultLocale = resolveLocale(userId, languageCode);
 
         if (text == null || text.isBlank()) {
             return BotResponse.ofText(
@@ -251,7 +258,7 @@ public class TelegramCommandHandler {
             return BotResponse.ofCallback(
                     Localization.get(
                             "admin.callback.invalid",
-                            Localization.getLocale(languageCode)
+                            resolveLocale(userId, languageCode)
                     )
             );
         }
@@ -261,9 +268,7 @@ public class TelegramCommandHandler {
         synchronized (session) {
 
             if (session.getLocale() == null) {
-                session.setLocale(
-                        Localization.getLocale(languageCode)
-                );
+                session.setLocale(resolveLocale(userId, languageCode));
             }
 
             // Ручное переключение языка
@@ -287,6 +292,8 @@ public class TelegramCommandHandler {
                             )
                     );
                 }
+
+                savedLanguages.put(userId, language);
 
                 Locale newLocale = session.getLocale();
 

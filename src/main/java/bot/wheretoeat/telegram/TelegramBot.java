@@ -69,7 +69,7 @@ public class TelegramBot extends TelegramLongPollingBot {
         // Получаем языковой код пользователя Telegram
         String languageCode = message.getFrom().getLanguageCode();
 
-        Locale locale = Localization.getLocale(languageCode);
+        Locale locale = commandHandler.resolveLocale(userId, languageCode);
 
         try {
 
@@ -114,7 +114,7 @@ public class TelegramBot extends TelegramLongPollingBot {
 
         String languageCode = callback.getFrom().getLanguageCode();
 
-        Locale locale = Localization.getLocale(languageCode);
+        Locale locale = commandHandler.resolveLocale(userId, languageCode);
 
         if (chatId == null || callbackData == null) {
 
