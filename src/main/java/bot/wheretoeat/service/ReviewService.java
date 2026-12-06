@@ -29,19 +29,19 @@ public class ReviewService {
             String text
     ) {
         if (rating < 1 || rating > 5) {
-            throw new IllegalArgumentException("Оценка должна быть от 1 до 5");
+            throw new IllegalArgumentException("error.review.rating.range");
         }
 
         if (text == null || text.trim().isEmpty()) {
-            throw new IllegalArgumentException("Текст отзыва не может быть пустым");
+            throw new IllegalArgumentException("error.review.text.empty");
         }
 
         String trimmedText = text.trim();
         if (trimmedText.length() > MAX_REVIEW_TEXT_LENGTH) {
-            throw new IllegalArgumentException("Текст отзыва не может превышать " + MAX_REVIEW_TEXT_LENGTH + " символов");
+            throw new IllegalArgumentException("error.review.text.too_long");
         }
         if (restaurantId == null || restaurantRepository.findById(restaurantId) == null) {
-            throw new IllegalArgumentException("Ресторан не найден");
+            throw new IllegalArgumentException("error.review.restaurant_not_found");
         }
 
         Review review = new Review(
@@ -82,7 +82,7 @@ public class ReviewService {
     private boolean changePendingReviewStatus(String reviewId, ReviewStatus targetStatus) {
         Review review = reviewRepository.findById(reviewId);
         if (review == null) {
-            throw new IllegalArgumentException("Отзыв не найден");
+            throw new IllegalArgumentException("error.review.not_found");
         }
         if (review.getStatus() != ReviewStatus.PENDING) {
             return false;

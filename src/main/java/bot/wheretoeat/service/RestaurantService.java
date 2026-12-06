@@ -46,13 +46,13 @@ public class RestaurantService {
         String cleanCuisine = StringUtilities.trimToNull(cuisine);
 
         if (cleanName == null || cleanAddress == null || cleanCuisine == null) {
-            throw new IllegalArgumentException("Название, адрес и кухня обязательны для заполнения.");
+            throw new IllegalArgumentException("error.restaurant.required_fields");
         }
         if (averageCheck <= 0) {
-            throw new IllegalArgumentException("Средний чек должен быть больше 0.");
+            throw new IllegalArgumentException("error.restaurant.price");
         }
         if (dishes == null || dishes.isEmpty()) {
-            throw new IllegalArgumentException("Необходимо указать хотя бы одно блюдо.");
+            throw new IllegalArgumentException("error.restaurant.dishes_required");
         }
 
         List<String> cleanDishes = new ArrayList<>();
@@ -63,7 +63,7 @@ public class RestaurantService {
             }
         }
         if (cleanDishes.isEmpty()) {
-            throw new IllegalArgumentException("Список блюд не может быть пустым.");
+            throw new IllegalArgumentException("error.restaurant.dishes_empty");
         }
         String id = "restaurant_" + UUID.randomUUID().toString().substring(0, 8);
         Restaurant restaurant = new Restaurant(id, cleanName, cleanAddress, cleanCuisine, cleanDishes, averageCheck);

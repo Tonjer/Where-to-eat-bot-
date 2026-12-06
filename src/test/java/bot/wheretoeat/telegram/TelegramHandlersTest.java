@@ -225,4 +225,16 @@ public class TelegramHandlersTest {
             data.add(restaurant);
         }
     }
+
+    @Test
+    void serviceErrorIsShownInUserLanguage() {
+        commandHandler.routeMessage(CHAT_ID, USER_ID, "user", "/write_review r1", "en");
+        commandHandler.routeMessage(CHAT_ID, USER_ID, "user", "5", "en");
+
+        String text = commandHandler.routeMessage(
+                CHAT_ID, USER_ID, "user", "x".repeat(1001), "en"
+        ).getMessages().getFirst().text();
+
+        assertTrue(text.contains("Review text cannot exceed 1000 characters"));
+    }
 }
