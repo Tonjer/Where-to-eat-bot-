@@ -2,6 +2,7 @@ package bot.wheretoeat.config;
 
 import bot.wheretoeat.model.Restaurant;
 
+import bot.wheretoeat.model.Review;
 import org.hibernate.SessionFactory;
 import org.hibernate.cfg.Configuration;
 
@@ -28,6 +29,8 @@ public class HibernateUtil {
             configuration.setProperty("hibernate.show_sql", "true");
 
             configuration.addAnnotatedClass(Restaurant.class);
+
+            configuration.addAnnotatedClass(Review.class);
 
             return configuration.buildSessionFactory();
 
