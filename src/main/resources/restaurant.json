@@ -1,182 +1,194 @@
 [
   {
     "id": "restaurant_001",
-    "name": "Итальянский дворик",
-    "address": "ул. Ленина, 10",
-    "cuisine": "Итальянская",
-    "dishes": [
-      "Пицца",
-      "Паста",
-      "Лазанья"
-    ],
+    "nameRu": "Итальянский дворик",
+    "nameEn": "Italian Courtyard",
+    "addressRu": "ул. Ленина, 10",
+    "addressEn": "10 Lenin Street",
+    "cuisineRu": "Итальянская",
+    "cuisineEn": "Italian",
+    "dishesRu": ["Пицца", "Паста", "Лазанья"],
+    "dishesEn": ["Pizza", "Pasta", "Lasagna"],
     "averageCheck": 1200
   },
   {
     "id": "restaurant_002",
-    "name": "Токио",
-    "address": "ул. Мира, 25",
-    "cuisine": "Японская",
-    "dishes": [
-      "Суши",
-      "Рамен",
-      "Роллы"
-    ],
+    "nameRu": "Токио",
+    "nameEn": "Tokyo",
+    "addressRu": "ул. Мира, 25",
+    "addressEn": "25 Mira Street",
+    "cuisineRu": "Японская",
+    "cuisineEn": "Japanese",
+    "dishesRu": ["Суши", "Рамен", "Роллы"],
+    "dishesEn": ["Sushi", "Ramen", "Rolls"],
     "averageCheck": 1500
   },
   {
     "id": "restaurant_003",
-    "name": "Грузинский двор",
-    "address": "ул. Гагарина, 15",
-    "cuisine": "Грузинская",
-    "dishes": [
-      "Хачапури",
-      "Хинкали",
-      "Чахохбили"
-    ],
+    "nameRu": "Грузинский двор",
+    "nameEn": "Georgian Courtyard",
+    "addressRu": "ул. Гагарина, 15",
+    "addressEn": "15 Gagarin Street",
+    "cuisineRu": "Грузинская",
+    "cuisineEn": "Georgian",
+    "dishesRu": ["Хачапури", "Хинкали", "Чахохбили"],
+    "dishesEn": ["Khachapuri", "Khinkali", "Chakhokhbili"],
     "averageCheck": 1100
   },
   {
     "id": "restaurant_004",
-    "name": "Русская изба",
-    "address": "ул. Советская, 7",
-    "cuisine": "Русская",
-    "dishes": [
-      "Борщ",
-      "Пельмени",
-      "Блины"
-    ],
+    "nameRu": "Русская изба",
+    "nameEn": "Russian Hut",
+    "addressRu": "ул. Советская, 7",
+    "addressEn": "7 Sovetskaya Street",
+    "cuisineRu": "Русская",
+    "cuisineEn": "Russian",
+    "dishesRu": ["Борщ", "Пельмени", "Блины"],
+    "dishesEn": ["Borscht", "Pelmeni", "Pancakes"],
     "averageCheck": 900
   },
   {
     "id": "restaurant_005",
-    "name": "Мексиканский уголок",
-    "address": "ул. Пушкина, 32",
-    "cuisine": "Мексиканская",
-    "dishes": [
-      "Такос",
-      "Буррито",
-      "Кесадилья"
-    ],
+    "nameRu": "Мексиканский уголок",
+    "nameEn": "Mexican Corner",
+    "addressRu": "ул. Пушкина, 32",
+    "addressEn": "32 Pushkin Street",
+    "cuisineRu": "Мексиканская",
+    "cuisineEn": "Mexican",
+    "dishesRu": ["Такос", "Буррито", "Кесадилья"],
+    "dishesEn": ["Tacos", "Burritos", "Quesadillas"],
     "averageCheck": 1000
   },
   {
     "id": "restaurant_006",
-    "name": "Вкус Азии",
-    "address": "ул. Садовая, 18",
-    "cuisine": "Китайская",
-    "dishes": [
-      "Лапша",
-      "Димсам",
-      "Утка по-пекински"
-    ],
+    "nameRu": "Вкус Азии",
+    "nameEn": "Taste of Asia",
+    "addressRu": "ул. Садовая, 18",
+    "addressEn": "18 Sadovaya Street",
+    "cuisineRu": "Китайская",
+    "cuisineEn": "Chinese",
+    "dishesRu": ["Лапша", "Димсам", "Утка по-пекински"],
+    "dishesEn": ["Noodles", "Dim Sum", "Peking Duck"],
     "averageCheck": 1300
   },
   {
     "id": "restaurant_007",
-    "name": "Бургер Хаус",
-    "address": "ул. Центральная, 41",
-    "cuisine": "Фаст-фуд",
-    "dishes": [
-      "Бургер",
-      "Картофель фри",
-      "Куриные наггетсы"
-    ],
+    "nameRu": "Бургер Хаус",
+    "nameEn": "Burger House",
+    "addressRu": "ул. Центральная, 41",
+    "addressEn": "41 Central Street",
+    "cuisineRu": "Фаст-фуд",
+    "cuisineEn": "Fast Food",
+    "dishesRu": ["Бургер", "Картофель фри", "Куриные наггетсы"],
+    "dishesEn": ["Burger", "French Fries", "Chicken Nuggets"],
     "averageCheck": 700
   },
   {
     "id": "restaurant_008",
-    "name": "Шаурма №1",
-    "address": "ул. Молодёжная, 12",
-    "cuisine": "Фаст-фуд",
-    "dishes": [
-      "Шаурма",
-      "Дёнер",
-      "Картофель фри"
-    ],
+    "nameRu": "Шаурма №1",
+    "nameEn": "Shawarma No. 1",
+    "addressRu": "ул. Молодёжная, 12",
+    "addressEn": "12 Molodyozhnaya Street",
+    "cuisineRu": "Фаст-фуд",
+    "cuisineEn": "Fast Food",
+    "dishesRu": ["Шаурма", "Дёнер", "Картофель фри"],
+    "dishesEn": ["Shawarma", "Doner Kebab", "French Fries"],
     "averageCheck": 500
   },
   {
     "id": "restaurant_009",
-    "name": "Французский стол",
-    "address": "ул. Чехова, 9",
-    "cuisine": "Французская",
-    "dishes": [
-      "Круассаны",
-      "Луковый суп",
-      "Рататуй"
-    ],
+    "nameRu": "Французский стол",
+    "nameEn": "French Table",
+    "addressRu": "ул. Чехова, 9",
+    "addressEn": "9 Chekhov Street",
+    "cuisineRu": "Французская",
+    "cuisineEn": "French",
+    "dishesRu": ["Круассаны", "Луковый суп", "Рататуй"],
+    "dishesEn": ["Croissants", "French Onion Soup", "Ratatouille"],
     "averageCheck": 1800
   },
   {
     "id": "restaurant_010",
-    "name": "Индийский пряный дом",
-    "address": "ул. Комсомольская, 22",
-    "cuisine": "Индийская",
-    "dishes": [
-      "Карри",
-      "Тикка масала",
-      "Наан"
-    ],
+    "nameRu": "Индийский пряный дом",
+    "nameEn": "Indian Spice House",
+    "addressRu": "ул. Комсомольская, 22",
+    "addressEn": "22 Komsomolskaya Street",
+    "cuisineRu": "Индийская",
+    "cuisineEn": "Indian",
+    "dishesRu": ["Карри", "Тикка масала", "Наан"],
+    "dishesEn": ["Curry", "Tikka Masala", "Naan"],
     "averageCheck": 1400
   },
   {
     "id": "restaurant_011",
-    "name": "Дом шашлыка",
-    "address": "ул. Победы, 5",
-    "cuisine": "Кавказская",
-    "dishes": [
-      "Шашлык",
-      "Люля-кебаб",
-      "Хачапури"
-    ],
+    "nameRu": "Дом шашлыка",
+    "nameEn": "Kebab House",
+    "addressRu": "ул. Победы, 5",
+    "addressEn": "5 Pobedy Street",
+    "cuisineRu": "Кавказская",
+    "cuisineEn": "Caucasian",
+    "dishesRu": ["Шашлык", "Люля-кебаб", "Хачапури"],
+    "dishesEn": ["Shashlik", "Lula Kebab", "Khachapuri"],
     "averageCheck": 1300
   },
   {
     "id": "restaurant_012",
-    "name": "Паста Бар",
-    "address": "ул. Кирова, 16",
-    "cuisine": "Итальянская",
-    "dishes": [
-      "Карбонара",
-      "Болоньезе",
-      "Пицца"
-    ],
+    "nameRu": "Паста Бар",
+    "nameEn": "Pasta Bar",
+    "addressRu": "ул. Кирова, 16",
+    "addressEn": "16 Kirov Street",
+    "cuisineRu": "Итальянская",
+    "cuisineEn": "Italian",
+    "dishesRu": ["Карбонара", "Болоньезе", "Пицца"],
+    "dishesEn": ["Carbonara", "Bolognese", "Pizza"],
     "averageCheck": 1000
   },
   {
     "id": "restaurant_013",
-    "name": "Рыба и море",
-    "address": "ул. Морская, 3",
-    "cuisine": "Морская кухня",
-    "dishes": [
-      "Креветки",
-      "Мидии",
-      "Рыба на гриле"
-    ],
+    "nameRu": "Рыба и море",
+    "nameEn": "Fish and Sea",
+    "addressRu": "ул. Морская, 3",
+    "addressEn": "3 Morskaya Street",
+    "cuisineRu": "Морская кухня",
+    "cuisineEn": "Seafood",
+    "dishesRu": ["Креветки", "Мидии", "Рыба на гриле"],
+    "dishesEn": ["Shrimp", "Mussels", "Grilled Fish"],
     "averageCheck": 1700
   },
   {
     "id": "restaurant_014",
-    "name": "Вегетарианский уголок",
-    "address": "ул. Зеленая, 20",
-    "cuisine": "Вегетарианская",
-    "dishes": [
-      "Овощной боул",
-      "Фалафель",
-      "Овощная паста"
-    ],
+    "nameRu": "Вегетарианский уголок",
+    "nameEn": "Vegetarian Corner",
+    "addressRu": "ул. Зеленая, 20",
+    "addressEn": "20 Zelenaya Street",
+    "cuisineRu": "Вегетарианская",
+    "cuisineEn": "Vegetarian",
+    "dishesRu": ["Овощной боул", "Фалафель", "Овощная паста"],
+    "dishesEn": ["Vegetable Bowl", "Falafel", "Vegetable Pasta"],
     "averageCheck": 900
   },
   {
     "id": "restaurant_015",
-    "name": "Американский гриль",
-    "address": "ул. Октябрьская, 44",
-    "cuisine": "Американская",
-    "dishes": [
-      "Бургер",
-      "Стейк",
-      "Рёбрышки BBQ"
-    ],
+    "nameRu": "Американский гриль",
+    "nameEn": "American Grill",
+    "addressRu": "ул. Октябрьская, 44",
+    "addressEn": "44 Oktyabrskaya Street",
+    "cuisineRu": "Американская",
+    "cuisineEn": "American",
+    "dishesRu": ["Бургер", "Стейк", "Рёбрышки BBQ"],
+    "dishesEn": ["Burger", "Steak", "BBQ Ribs"],
     "averageCheck": 1600
+  },
+  {
+    "id": "restaurant_376ce8ff",
+    "nameRu": "Жуй",
+    "nameEn": "Zhuy",
+    "addressRu": "Тургенева 4",
+    "addressEn": "4 Turgeneva Street",
+    "cuisineRu": "Фаст-фуд",
+    "cuisineEn": "Fast Food",
+    "dishesRu": ["Бутер", "Паста"],
+    "dishesEn": ["Sandwich", "Pasta"],
+    "averageCheck": 400
   }
 ]
