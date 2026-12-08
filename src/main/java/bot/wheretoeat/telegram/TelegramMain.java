@@ -34,13 +34,13 @@ public class TelegramMain {
 
         try {
             RestaurantRepository repository =
-                    new InFileRestaurantRepository();
+                    new HibernateRestaurantRepository();
 
             RestaurantService service =
                     new RestaurantService(repository);
 
             ReviewRepository reviewRepository =
-                    new InFileReviewRepository();
+                    new HibernateReviewRepository();
 
             ReviewService reviewService =
                     new ReviewService(reviewRepository, repository);
