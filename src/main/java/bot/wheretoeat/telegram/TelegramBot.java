@@ -7,8 +7,13 @@ import org.telegram.telegrambots.meta.api.methods.AnswerCallbackQuery;
 import org.telegram.telegrambots.meta.api.objects.CallbackQuery;
 import org.telegram.telegrambots.meta.api.objects.Message;
 import org.telegram.telegrambots.meta.api.objects.Update;
+import org.telegram.telegrambots.meta.api.methods.commands.SetMyCommands;
+import org.telegram.telegrambots.meta.api.objects.commands.BotCommand;
+import org.telegram.telegrambots.meta.api.objects.commands.scope.BotCommandScopeChat;
+import org.telegram.telegrambots.meta.exceptions.TelegramApiException;
 
 import java.util.Locale;
+import java.util.List;
 
 public class TelegramBot extends TelegramLongPollingBot {
 
@@ -16,11 +21,7 @@ public class TelegramBot extends TelegramLongPollingBot {
     private final TelegramCommandHandler commandHandler;
     private final TelegramMessageSender messageSender;
 
-    public TelegramBot(
-            String botUsername,
-            String botToken,
-            TelegramCommandHandler commandHandler
-    ) {
+    public TelegramBot(String botUsername, String botToken, TelegramCommandHandler commandHandler) {
         super(botToken);
 
         this.botUsername = botUsername;
@@ -66,20 +67,13 @@ public class TelegramBot extends TelegramLongPollingBot {
 
         String text = message.getText().trim();
 
-        // Получаем языковой код пользователя Telegram
         String languageCode = message.getFrom().getLanguageCode();
 
         Locale locale = commandHandler.resolveLocale(userId, languageCode);
 
         try {
 
-            BotResponse response = commandHandler.routeMessage(
-                    chatId,
-                    userId,
-                    username,
-                    text,
-                    languageCode
-            );
+            BotResponse response = commandHandler.routeMessage(chatId, userId, username, text, languageCode);
 
             sendBotResponseMessages(chatId, response);
 
@@ -87,10 +81,7 @@ public class TelegramBot extends TelegramLongPollingBot {
 
             e.printStackTrace();
 
-            messageSender.sendMessage(
-                    chatId,
-                    Localization.get("error.general", locale)
-            );
+            messageSender.sendMessage(chatId, Localization.get("error.general", locale));
         }
     }
 
@@ -106,9 +97,7 @@ public class TelegramBot extends TelegramLongPollingBot {
 
         long userId = callback.getFrom().getId();
 
-        Long chatId = callback.getMessage() != null
-                ? callback.getMessage().getChatId()
-                : null;
+        Long chatId = callback.getMessage() != null ? callback.getMessage().getChatId() : null;
 
         String callbackData = callback.getData();
 
@@ -118,10 +107,7 @@ public class TelegramBot extends TelegramLongPollingBot {
 
         if (chatId == null || callbackData == null) {
 
-            answerCallbackSilently(
-                    callbackId,
-                    Localization.get("admin.callback.data", locale)
-            );
+            answerCallbackSilently(callbackId, Localization.get("admin.callback.data", locale));
 
             return;
         }
@@ -130,12 +116,19 @@ public class TelegramBot extends TelegramLongPollingBot {
 
         try {
 
-            BotResponse response = commandHandler.routeCallback(
-                    chatId,
-                    userId,
-                    callbackData,
-                    languageCode
-            );
+            BotResponse response = commandHandler.routeCallback(chatId, userId, callbackData, languageCode);
+
+            if ("language:ru".equals(callbackData) || "language:en".equals(callbackData)) {
+
+                String selectedLanguage = callbackData.substring("language:".length());
+
+                try {
+                    updateCommandsForChat(chatId, selectedLanguage);
+                } catch (TelegramApiException e) {
+                    System.err.println("Не удалось обновить язык команд Telegram.");
+                    e.printStackTrace();
+                }
+            }
 
             callbackText = response.getCallbackAnswer();
 
@@ -143,17 +136,11 @@ public class TelegramBot extends TelegramLongPollingBot {
 
         } catch (Exception e) {
 
-            System.err.println(
-                    "Ошибка при обработке нажатия кнопки: "
-                            + e.getMessage()
-            );
+            System.err.println("Ошибка при обработке нажатия кнопки: " + e.getMessage());
 
             e.printStackTrace();
 
-            callbackText = Localization.get(
-                    "error.general",
-                    locale
-            );
+            callbackText = Localization.get("error.general", locale);
 
         } finally {
 
@@ -161,33 +148,73 @@ public class TelegramBot extends TelegramLongPollingBot {
         }
     }
 
-    private void sendBotResponseMessages(
-            long chatId,
-            BotResponse response
-    ) {
+    private void sendBotResponseMessages(long chatId, BotResponse response) {
         if (response == null) {
             return;
         }
 
         for (BotResponse.OutgoingMessage msg : response.getMessages()) {
-            messageSender.sendMessage(
-                    chatId,
-                    msg.text(),
-                    msg.keyboard()
-            );
+            messageSender.sendMessage(chatId, msg.text(), msg.keyboard());
         }
     }
 
-    private void answerCallbackSilently(
-            String callbackId,
-            String answer
-    ) {
+    private void updateCommandsForChat(long chatId, String language) throws TelegramApiException {
+
+        SetMyCommands setMyCommands = new SetMyCommands();
+
+        BotCommandScopeChat scope = new BotCommandScopeChat();
+        scope.setChatId(chatId);
+
+        setMyCommands.setScope(scope);
+
+        if ("ru".equals(language)) {
+
+            setMyCommands.setCommands(List.of(
+                    new BotCommand("start", "Запустить бота"),
+                    new BotCommand("help", "Справка"),
+                    new BotCommand("all", "Все рестораны"),
+                    new BotCommand("filters", "Меню фильтров"),
+                    new BotCommand("cuisine", "Выбрать кухню"),
+                    new BotCommand("dish", "Выбрать блюдо"),
+                    new BotCommand("price", "Выбрать средний чек"),
+                    new BotCommand("search", "Найти рестораны"),
+                    new BotCommand("reviews", "Отзывы о ресторане"),
+                    new BotCommand("write_review", "Написать отзыв"),
+                    new BotCommand("reset", "Сбросить фильтры"),
+                    new BotCommand("cancel", "Отменить выбор"),
+                    new BotCommand("admin", "Панель администратора"),
+                    new BotCommand("language", "Изменить язык")
+            ));
+
+        } else {
+
+            setMyCommands.setCommands(List.of(
+                    new BotCommand("start", "Start the bot"),
+                    new BotCommand("help", "Help"),
+                    new BotCommand("all", "All restaurants"),
+                    new BotCommand("filters", "Filter menu"),
+                    new BotCommand("cuisine", "Choose cuisine"),
+                    new BotCommand("dish", "Choose a dish"),
+                    new BotCommand("price", "Choose average price"),
+                    new BotCommand("search", "Find restaurants"),
+                    new BotCommand("reviews", "Restaurant reviews"),
+                    new BotCommand("write_review", "Write a review"),
+                    new BotCommand("reset", "Reset filters"),
+                    new BotCommand("cancel", "Cancel selection"),
+                    new BotCommand("admin", "Admin panel"),
+                    new BotCommand("language", "Change language")
+            ));
+        }
+
+        execute(setMyCommands);
+    }
+
+    private void answerCallbackSilently(String callbackId, String answer) {
         if (callbackId == null) {
             return;
         }
 
-        AnswerCallbackQuery answerCallback =
-                new AnswerCallbackQuery();
+        AnswerCallbackQuery answerCallback = new AnswerCallbackQuery();
 
         answerCallback.setCallbackQueryId(callbackId);
 
@@ -201,9 +228,7 @@ public class TelegramBot extends TelegramLongPollingBot {
             execute(answerCallback);
 
         } catch (Exception e) {
-            System.err.println(
-                    "Не удалось подтвердить нажатие кнопки."
-            );
+            System.err.println("Не удалось подтвердить нажатие кнопки.");
 
             e.printStackTrace();
         }

@@ -12,6 +12,8 @@ import bot.wheretoeat.util.StringUtilities;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import java.util.Locale;
+import java.util.TreeSet;
 
 public class RestaurantService {
 
@@ -32,11 +34,12 @@ public class RestaurantService {
     }
 
     public List<Restaurant> search(String cuisine, String dish, int minCheck, int maxCheck) {
-        Filter filter = new CompositeFilter(
-                new DishFilter(dish),
-                new CuisineFilter(cuisine),
-                new PriceFilter(minCheck, maxCheck)
-        );
+        return search(cuisine, dish, minCheck, maxCheck, Locale.forLanguageTag("ru"));
+    }
+
+    public List<Restaurant> search(String cuisine, String dish, int minCheck, int maxCheck, Locale locale) {
+        Filter filter = new CompositeFilter(new DishFilter(dish, locale), new CuisineFilter(cuisine, locale), new PriceFilter(minCheck, maxCheck));
+
         return repository.findByFilter(filter);
     }
 
@@ -75,7 +78,36 @@ public class RestaurantService {
         return repository.getAllCuisines();
     }
 
+    public List<String> getAllCuisines(Locale locale) {
+        TreeSet<String> cuisines = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
+
+        for (Restaurant restaurant : repository.findAll()) {
+            String cuisine = restaurant.getCuisine(locale);
+
+            if (cuisine != null && !cuisine.isBlank()) {
+                cuisines.add(cuisine);
+            }
+        }
+
+        return new ArrayList<>(cuisines);
+    }
+
     public List<String> getAllDishes() {
         return repository.getAllDishes();
+    }
+
+
+    public List<String> getAllDishes(Locale locale) {
+        TreeSet<String> dishes = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
+
+        for (Restaurant restaurant : repository.findAll()) {
+            List<String> restaurantDishes = restaurant.getDishes(locale);
+
+            if (restaurantDishes != null) {
+                dishes.addAll(restaurantDishes);
+            }
+        }
+
+        return new ArrayList<>(dishes);
     }
 }
