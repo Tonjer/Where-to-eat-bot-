@@ -53,7 +53,7 @@ public class TelegramFilterHandler {
 
                 return BotResponse.ofText(getNumberedList(
                         Localization.get("filter.cuisine.choose", locale),
-                        new GetAllCuisinesCommand(service).execute(),
+                        service.getAllCuisines(locale),
                         locale
                 ));
 
@@ -62,7 +62,7 @@ public class TelegramFilterHandler {
 
                 return BotResponse.ofText(getNumberedList(
                         Localization.get("filter.dish.choose", locale),
-                        new GetAllDishesCommand(service).execute(),
+                        service.getAllDishes(locale),
                         locale
                 ));
 
@@ -113,7 +113,7 @@ public class TelegramFilterHandler {
             return BotResponse.ofText(selectFromList(
                     session,
                     input,
-                    new GetAllCuisinesCommand(service).execute(),
+                    service.getAllCuisines(locale),
                     "cuisine",
                     locale
             ));
@@ -123,7 +123,7 @@ public class TelegramFilterHandler {
             return BotResponse.ofText(selectFromList(
                     session,
                     input,
-                    new GetAllDishesCommand(service).execute(),
+                    service.getAllDishes(locale),
                     "dish",
                     locale
             ));
@@ -299,7 +299,8 @@ public class TelegramFilterHandler {
                 session.getCuisine(),
                 session.getDish(),
                 session.getMinCheck(),
-                session.getMaxCheck()
+                session.getMaxCheck(),
+                locale
         );
 
         session.setLastSearchResults(found);
@@ -337,13 +338,13 @@ public class TelegramFilterHandler {
             Restaurant restaurant = found.get(i);
 
             String text = (i + 1)
-                    + ". " + restaurant.getName() + "\n"
+                    + ". " + restaurant.getName(locale) + "\n"
                     + Localization.get("restaurant.address", locale)
-                    + ": " + restaurant.getAddress() + "\n"
+                    + ": " + restaurant.getAddress(locale) + "\n"
                     + Localization.get("restaurant.cuisine", locale)
-                    + ": " + restaurant.getCuisine() + "\n"
+                    + ": " + restaurant.getCuisine(locale) + "\n"
                     + Localization.get("restaurant.dishes", locale)
-                    + ": " + String.join(", ", restaurant.getDishes()) + "\n"
+                    + ": " + String.join(", ", restaurant.getDishes(locale)) + "\n"
                     + Localization.get("restaurant.average_check", locale)
                     + ": " + restaurant.getAverageCheck() + " "
                     + Localization.get("restaurant.currency", locale);

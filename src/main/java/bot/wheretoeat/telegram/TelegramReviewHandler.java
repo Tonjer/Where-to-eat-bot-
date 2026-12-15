@@ -190,7 +190,7 @@ public class TelegramReviewHandler {
                 return Localization.get(
                         "review.save.error",
                         locale,
-                        e.getMessage()
+                        Localization.describe(e, locale)
                 ) + "\n"
                         + Localization.get("review.save.retry", locale);
 

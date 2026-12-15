@@ -64,4 +64,8 @@ public final class Localization {
                 locale == null ? DEFAULT_LOCALE : locale
         ).format(arguments);
     }
+    public static String describe(Throwable error, Locale locale) {
+        String message = error.getMessage();
+        return message == null ? "" : get(message, locale);
+    }
 }

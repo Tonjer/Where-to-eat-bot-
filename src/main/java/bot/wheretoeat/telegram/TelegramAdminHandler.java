@@ -237,7 +237,7 @@ public class TelegramAdminHandler {
             return Localization.get(
                     "admin.add.error",
                     locale,
-                    e.getMessage()
+                    Localization.describe(e, locale)
             );
         }
     }
@@ -292,7 +292,7 @@ public class TelegramAdminHandler {
             return Localization.get(
                     "admin.approve.error",
                     locale,
-                    e.getMessage()
+                    Localization.describe(e, locale)
             );
 
         } catch (RuntimeException e) {
@@ -317,7 +317,7 @@ public class TelegramAdminHandler {
             return Localization.get(
                     "admin.reject.error",
                     locale,
-                    e.getMessage()
+                    Localization.describe(e, locale)
             );
 
         } catch (RuntimeException e) {

@@ -43,13 +43,13 @@ public class TelegramRestaurantHandler {
         for (Restaurant restaurant : restaurants) {
 
             String text = (count + 1) + ". "
-                    + restaurant.getName() + "\n"
+                    + restaurant.getName(locale) + "\n"
                     + Localization.get("restaurant.address", locale)
-                    + ": " + restaurant.getAddress() + "\n"
+                    + ": " + restaurant.getAddress(locale) + "\n"
                     + Localization.get("restaurant.cuisine", locale)
-                    + ": " + restaurant.getCuisine() + "\n"
+                    + ": " + restaurant.getCuisine(locale) + "\n"
                     + Localization.get("restaurant.dishes", locale)
-                    + ": " + String.join(", ", restaurant.getDishes()) + "\n"
+                    + ": " + String.join(", ", restaurant.getDishes(locale)) + "\n"
                     + Localization.get("restaurant.average_check", locale)
                     + ": " + restaurant.getAverageCheck() + " "
                     + Localization.get("restaurant.currency", locale)
