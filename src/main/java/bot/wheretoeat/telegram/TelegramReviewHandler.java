@@ -1,5 +1,7 @@
 package bot.wheretoeat.telegram;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import bot.wheretoeat.i18n.Localization;
 import bot.wheretoeat.model.Restaurant;
 import bot.wheretoeat.model.Review;
@@ -10,6 +12,8 @@ import java.util.List;
 import java.util.Locale;
 
 public class TelegramReviewHandler {
+
+    private static final Logger log = LoggerFactory.getLogger(TelegramReviewHandler.class);
 
     private final ReviewService reviewService;
     private final RestaurantService restaurantService;
@@ -39,6 +43,8 @@ public class TelegramReviewHandler {
 
         List<Review> reviews =
                 reviewService.getApprovedReviews(restaurantId);
+
+        log.debug("Получены опубликованные отзывы: restaurant_id={}, count={}", restaurantId, reviews.size());
 
         double averageRating =
                 reviewService.getAverageRating(restaurantId);
@@ -92,7 +98,6 @@ public class TelegramReviewHandler {
                         )
                 ).append("\n");
 
-                // Комментарий пользователя оставляем без перевода
                 result.append(review.getText()).append("\n\n");
             }
         }
@@ -121,6 +126,8 @@ public class TelegramReviewHandler {
         }
 
         session.startReview(restaurantId);
+
+        log.info("Начато создание отзыва: restaurant_id={}", restaurantId);
 
         return Localization.get(
                 "review.write.start",
@@ -180,6 +187,8 @@ public class TelegramReviewHandler {
                         comment
                 );
 
+                log.info("Отзыв отправлен на модерацию: user_id={}", userId);
+
                 session.clearReview();
 
                 return Localization.get("review.thanks", locale)
@@ -195,6 +204,9 @@ public class TelegramReviewHandler {
                         + Localization.get("review.save.retry", locale);
 
             } catch (RuntimeException e) {
+
+                log.error("Ошибка сохранения отзыва user_id={}", userId, e);
+
                 return Localization.get("review.write.error", locale);
             }
         }
