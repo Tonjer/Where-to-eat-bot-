@@ -1,14 +1,35 @@
 package bot.wheretoeat.model;
 
+import jakarta.persistence.*;
+
+
+@Entity
+@Table(name = "reviews")
 public class Review {
 
+    @Id
+    @Column(nullable = false, unique = true)
     private String id;
+
+    @Column(name = "restaurant_id", nullable = false)
     private String restaurantId;
+
+    @Column(name = "telegram_user_id", nullable = false)
     private long telegramUserId;
+
     private String username;
+
+    @Column(nullable = false)
     private int rating;
+
+    @Column(columnDefinition = "TEXT")
     private String text;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
     private ReviewStatus status;
+
+    @Column(name = "created_at", nullable = false)
     private long createdAt;
 
     public Review() {
@@ -18,7 +39,6 @@ public class Review {
                   long telegramUserId, String username,
                   int rating, String text,
                   ReviewStatus status, long createdAt) {
-
         this.id = id;
         this.restaurantId = restaurantId;
         this.telegramUserId = telegramUserId;
@@ -30,29 +50,11 @@ public class Review {
     }
 
     public Review copy() {
-        return new Review(
-                this.id,
-                this.restaurantId,
-                this.telegramUserId,
-                this.username,
-                this.rating,
-                this.text,
-                this.status,
-                this.createdAt
-        );
+        return new Review(id, restaurantId, telegramUserId, username, rating, text, status, createdAt);
     }
 
     public Review copyWithStatus(ReviewStatus newStatus) {
-        return new Review(
-                this.id,
-                this.restaurantId,
-                this.telegramUserId,
-                this.username,
-                this.rating,
-                this.text,
-                newStatus,
-                this.createdAt
-        );
+        return new Review(id, restaurantId, telegramUserId, username, rating, text, newStatus, createdAt);
     }
 
     public String getId() {

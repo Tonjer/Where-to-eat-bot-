@@ -34,13 +34,13 @@ public class TelegramMain {
 
         try {
             RestaurantRepository repository =
-                    new InFileRestaurantRepository();
+                    new HibernateRestaurantRepository();
 
             RestaurantService service =
                     new RestaurantService(repository);
 
             ReviewRepository reviewRepository =
-                    new InFileReviewRepository();
+                    new HibernateReviewRepository();
 
             ReviewService reviewService =
                     new ReviewService(reviewRepository, repository);
@@ -108,7 +108,8 @@ public class TelegramMain {
                     new BotCommand("write_review", "Написать отзыв"),
                     new BotCommand("reset", "Сбросить фильтры"),
                     new BotCommand("cancel", "Отменить выбор"),
-                    new BotCommand("admin", "Панель администратора")
+                    new BotCommand("admin", "Панель администратора"),
+                    new BotCommand("language", "Изменить язык")
             ));
             bot.execute(setMyCommands);
             System.out.println("Telegram-бот запущен.");

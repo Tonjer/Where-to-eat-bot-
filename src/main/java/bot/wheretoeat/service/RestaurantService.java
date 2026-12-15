@@ -12,6 +12,8 @@ import bot.wheretoeat.util.StringUtilities;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import java.util.Locale;
+import java.util.TreeSet;
 
 public class RestaurantService {
 
@@ -32,11 +34,12 @@ public class RestaurantService {
     }
 
     public List<Restaurant> search(String cuisine, String dish, int minCheck, int maxCheck) {
-        Filter filter = new CompositeFilter(
-                new DishFilter(dish),
-                new CuisineFilter(cuisine),
-                new PriceFilter(minCheck, maxCheck)
-        );
+        return search(cuisine, dish, minCheck, maxCheck, Locale.forLanguageTag("ru"));
+    }
+
+    public List<Restaurant> search(String cuisine, String dish, int minCheck, int maxCheck, Locale locale) {
+        Filter filter = new CompositeFilter(new DishFilter(dish, locale), new CuisineFilter(cuisine, locale), new PriceFilter(minCheck, maxCheck));
+
         return repository.findByFilter(filter);
     }
 
@@ -46,13 +49,13 @@ public class RestaurantService {
         String cleanCuisine = StringUtilities.trimToNull(cuisine);
 
         if (cleanName == null || cleanAddress == null || cleanCuisine == null) {
-            throw new IllegalArgumentException("Название, адрес и кухня обязательны для заполнения.");
+            throw new IllegalArgumentException("error.restaurant.required_fields");
         }
         if (averageCheck <= 0) {
-            throw new IllegalArgumentException("Средний чек должен быть больше 0.");
+            throw new IllegalArgumentException("error.restaurant.price");
         }
         if (dishes == null || dishes.isEmpty()) {
-            throw new IllegalArgumentException("Необходимо указать хотя бы одно блюдо.");
+            throw new IllegalArgumentException("error.restaurant.dishes_required");
         }
 
         List<String> cleanDishes = new ArrayList<>();
@@ -63,7 +66,7 @@ public class RestaurantService {
             }
         }
         if (cleanDishes.isEmpty()) {
-            throw new IllegalArgumentException("Список блюд не может быть пустым.");
+            throw new IllegalArgumentException("error.restaurant.dishes_empty");
         }
         String id = "restaurant_" + UUID.randomUUID().toString().substring(0, 8);
         Restaurant restaurant = new Restaurant(id, cleanName, cleanAddress, cleanCuisine, cleanDishes, averageCheck);
@@ -75,7 +78,36 @@ public class RestaurantService {
         return repository.getAllCuisines();
     }
 
+    public List<String> getAllCuisines(Locale locale) {
+        TreeSet<String> cuisines = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
+
+        for (Restaurant restaurant : repository.findAll()) {
+            String cuisine = restaurant.getCuisine(locale);
+
+            if (cuisine != null && !cuisine.isBlank()) {
+                cuisines.add(cuisine);
+            }
+        }
+
+        return new ArrayList<>(cuisines);
+    }
+
     public List<String> getAllDishes() {
         return repository.getAllDishes();
+    }
+
+
+    public List<String> getAllDishes(Locale locale) {
+        TreeSet<String> dishes = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
+
+        for (Restaurant restaurant : repository.findAll()) {
+            List<String> restaurantDishes = restaurant.getDishes(locale);
+
+            if (restaurantDishes != null) {
+                dishes.addAll(restaurantDishes);
+            }
+        }
+
+        return new ArrayList<>(dishes);
     }
 }

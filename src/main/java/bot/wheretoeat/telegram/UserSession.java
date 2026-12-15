@@ -1,7 +1,7 @@
 package bot.wheretoeat.telegram;
 
 import bot.wheretoeat.model.Restaurant;
-
+import java.util.Locale;
 import java.util.List;
 
 public class UserSession {
@@ -19,6 +19,7 @@ public class UserSession {
 
     private Step step = Step.NONE;
     private long updatedAt = System.currentTimeMillis();
+    private Locale locale;
 
     private String cuisine;
     private String dish;
@@ -93,6 +94,12 @@ public class UserSession {
     public void setMinCheck(int minCheck) { this.minCheck = minCheck; }
     public int getMaxCheck() { return maxCheck; }
     public void setMaxCheck(int maxCheck) { this.maxCheck = maxCheck; }
+    public Locale getLocale(){
+        return locale;
+    }
+    public void setLocale(Locale locale){
+        this.locale = locale;
+    }
 
     public List<Restaurant> getLastSearchResults() { return lastSearchResults; }
     public void setLastSearchResults(List<Restaurant> results) {
