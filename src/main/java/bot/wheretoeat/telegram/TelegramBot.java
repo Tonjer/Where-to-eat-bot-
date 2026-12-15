@@ -1,5 +1,7 @@
 package bot.wheretoeat.telegram;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import bot.wheretoeat.i18n.Localization;
 
 import org.telegram.telegrambots.bots.TelegramLongPollingBot;
@@ -16,6 +18,8 @@ import java.util.Locale;
 import java.util.List;
 
 public class TelegramBot extends TelegramLongPollingBot {
+
+    private static final Logger log = LoggerFactory.getLogger(TelegramBot.class);
 
     private final String botUsername;
     private final TelegramCommandHandler commandHandler;
@@ -40,6 +44,8 @@ public class TelegramBot extends TelegramLongPollingBot {
         if (update == null) {
             return;
         }
+
+        log.info("Received update_id={}", update.getUpdateId());
 
         if (update.hasCallbackQuery()) {
             handleCallback(update);
@@ -79,7 +85,7 @@ public class TelegramBot extends TelegramLongPollingBot {
 
         } catch (Exception e) {
 
-            e.printStackTrace();
+            log.error("Ошибка при обработке сообщения chat_id={}", chatId, e);
 
             messageSender.sendMessage(chatId, Localization.get("error.general", locale));
         }
@@ -136,9 +142,7 @@ public class TelegramBot extends TelegramLongPollingBot {
 
         } catch (Exception e) {
 
-            System.err.println("Ошибка при обработке нажатия кнопки: " + e.getMessage());
-
-            e.printStackTrace();
+            log.error("Ошибка при обработке callback-запроса user_id={}", userId, e);
 
             callbackText = Localization.get("error.general", locale);
 
@@ -228,9 +232,8 @@ public class TelegramBot extends TelegramLongPollingBot {
             execute(answerCallback);
 
         } catch (Exception e) {
-            System.err.println("Не удалось подтвердить нажатие кнопки.");
 
-            e.printStackTrace();
+            log.error("Не удалось подтвердить callback-запрос", e);
         }
     }
 }

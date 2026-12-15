@@ -1,5 +1,7 @@
 package bot.wheretoeat.telegram;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import bot.wheretoeat.i18n.Localization;
 import bot.wheretoeat.model.Restaurant;
 import bot.wheretoeat.model.Review;
@@ -16,6 +18,8 @@ import java.util.Locale;
 import java.util.Set;
 
 public class TelegramAdminHandler {
+
+    private static final Logger log = LoggerFactory.getLogger(TelegramAdminHandler.class);
 
     private final ReviewService reviewService;
     private final RestaurantService restaurantService;
@@ -62,10 +66,13 @@ public class TelegramAdminHandler {
         }
 
         if (!isAdmin(userId)) {
-            return BotResponse.ofText(
-                    Localization.get("admin.access.denied", locale)
-            );
+
+            log.warn("Отклонена попытка доступа к административной команде user_id={}", userId);
+
+            return BotResponse.ofText(Localization.get("admin.access.denied", locale));
         }
+
+        log.info("Администратор user_id={} вызвал команду {}", userId, command);
 
         String args = parsed.getArguments();
 
@@ -234,11 +241,10 @@ public class TelegramAdminHandler {
             return Localization.get("admin.add.price.invalid", locale);
 
         } catch (RuntimeException e) {
-            return Localization.get(
-                    "admin.add.error",
-                    locale,
-                    Localization.describe(e, locale)
-            );
+
+            log.error("Ошибка добавления ресторана администратором", e);
+
+            return Localization.get("admin.add.error", locale, Localization.describe(e, locale));
         }
     }
 
@@ -286,6 +292,8 @@ public class TelegramAdminHandler {
                 return Localization.get("admin.review.processed", locale);
             }
 
+            log.info("Отзыв одобрен: review_id={}", reviewId);
+
             return Localization.get("admin.approve.success", locale);
 
         } catch (IllegalArgumentException e) {
@@ -296,6 +304,9 @@ public class TelegramAdminHandler {
             );
 
         } catch (RuntimeException e) {
+
+            log.error("Ошибка сохранения решения по отзыву review_id={}", reviewId, e);
+
             return Localization.get("admin.storage.error", locale);
         }
     }
@@ -311,6 +322,8 @@ public class TelegramAdminHandler {
                 return Localization.get("admin.review.processed", locale);
             }
 
+            log.info("Отзыв отклонён: review_id={}", reviewId);
+
             return Localization.get("admin.reject.success", locale);
 
         } catch (IllegalArgumentException e) {
@@ -321,6 +334,9 @@ public class TelegramAdminHandler {
             );
 
         } catch (RuntimeException e) {
+
+            log.error("Ошибка сохранения решения по отзыву review_id={}", reviewId, e);
+
             return Localization.get("admin.storage.error", locale);
         }
     }

@@ -1,5 +1,7 @@
 package bot.wheretoeat.service;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import bot.wheretoeat.model.Review;
 import bot.wheretoeat.model.ReviewStatus;
 import bot.wheretoeat.repository.RestaurantRepository;
@@ -11,6 +13,7 @@ import java.util.stream.Collectors;
 
 public class ReviewService {
 
+    private static final Logger log = LoggerFactory.getLogger(RestaurantService.class);
     public static final int MAX_REVIEW_TEXT_LENGTH = 1000;
 
     private final ReviewRepository reviewRepository;
@@ -56,6 +59,8 @@ public class ReviewService {
         );
 
         reviewRepository.save(review);
+
+        log.info("Добавлен отзыв: review_id={}, restaurant_id={}, user_id={}", review.getId(), restaurantId, telegramUserId);
     }
 
     public List<Review> getApprovedReviews(String restaurantId) {
@@ -89,7 +94,11 @@ public class ReviewService {
         }
 
         Review updatedCopy = review.copyWithStatus(targetStatus);
+
         reviewRepository.update(updatedCopy);
+
+        log.info("Изменён статус отзыва: review_id={}, status={}", reviewId, targetStatus);
+
         return true;
     }
 

@@ -1,10 +1,10 @@
 package bot.wheretoeat.telegram;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import bot.wheretoeat.i18n.Localization;
 import bot.wheretoeat.model.Restaurant;
 import bot.wheretoeat.service.RestaurantService;
-import bot.wheretoeat.service.commands.GetAllCuisinesCommand;
-import bot.wheretoeat.service.commands.GetAllDishesCommand;
 
 import org.telegram.telegrambots.meta.api.objects.replykeyboard.InlineKeyboardMarkup;
 import org.telegram.telegrambots.meta.api.objects.replykeyboard.buttons.InlineKeyboardButton;
@@ -14,6 +14,8 @@ import java.util.List;
 import java.util.Locale;
 
 public class TelegramFilterHandler {
+
+    private static final Logger log = LoggerFactory.getLogger(TelegramFilterHandler.class);
 
     private final RestaurantService service;
     private final TelegramRestaurantHandler restaurantHandler;
@@ -32,6 +34,8 @@ public class TelegramFilterHandler {
             Locale locale
     ) {
         String cmd = command.getCommand();
+
+        log.debug("Обработка команды фильтрации: {}", cmd);
 
         switch (cmd) {
 
@@ -304,6 +308,8 @@ public class TelegramFilterHandler {
         );
 
         session.setLastSearchResults(found);
+
+        log.info("Поиск ресторанов завершён: найдено {} записей", found.size());
 
         if (found.isEmpty()) {
             return BotResponse.ofText(

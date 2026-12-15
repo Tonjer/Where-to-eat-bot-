@@ -1,5 +1,7 @@
 package bot.wheretoeat.telegram;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import bot.wheretoeat.i18n.Localization;
 import bot.wheretoeat.model.Restaurant;
 
@@ -14,6 +16,8 @@ import java.util.concurrent.TimeUnit;
 
 public class TelegramCommandHandler {
 
+    private static final Logger log = LoggerFactory.getLogger(TelegramCommandHandler.class);
+
     private static final long SESSION_TTL_MILLIS =
             TimeUnit.MINUTES.toMillis(30);
 
@@ -26,7 +30,6 @@ public class TelegramCommandHandler {
 
     private final Map<UserSession.SessionKey, UserSession> sessions = new ConcurrentHashMap<>();
 
-    //здесб выбранный язык живёт дольше сессии, но только до перезапуска бота
     private final Map<Long, String> savedLanguages = new ConcurrentHashMap<>();
 
     public TelegramCommandHandler(
@@ -84,6 +87,10 @@ public class TelegramCommandHandler {
 
         ParsedCommand parsed = ParsedCommand.parse(text);
 
+        if (parsed.isCommand()) {
+            log.info("Получена команда: {}", parsed.getCommand());
+        }
+
         if (parsed.isCommand()
                 && parsed.isAddressedToOtherBot(botUsername)) {
             return BotResponse.empty();
@@ -93,7 +100,6 @@ public class TelegramCommandHandler {
 
         synchronized (session) {
 
-            // Определяем язык только при первом обращении
             if (session.getLocale() == null) {
                 session.setLocale(defaultLocale);
             }
@@ -262,6 +268,10 @@ public class TelegramCommandHandler {
                     )
             );
         }
+
+        String callbackAction = callbackData.contains(":") ? callbackData.substring(0, callbackData.indexOf(':')) : callbackData;
+
+        log.debug("Обработка callback-действия: {}", callbackAction);
 
         UserSession session = getOrCreateSession(chatId, userId);
 

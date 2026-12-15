@@ -1,5 +1,7 @@
 package bot.wheretoeat.telegram;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import bot.wheretoeat.i18n.Localization;
 import bot.wheretoeat.model.Restaurant;
 import bot.wheretoeat.service.RestaurantService;
@@ -10,6 +12,8 @@ import java.util.Locale;
 
 public class TelegramRestaurantHandler {
 
+    private static final Logger log = LoggerFactory.getLogger(TelegramRestaurantHandler.class);
+
     private static final int MAX_MESSAGE_LENGTH = 3500;
 
     private final RestaurantService service;
@@ -19,11 +23,12 @@ public class TelegramRestaurantHandler {
     }
 
     public String getAllRestaurantsMessage(Locale locale) {
-        return formatRestaurants(
-                new FindAllRestaurantsCommand(service).execute(),
-                Localization.get("restaurant.list.title", locale),
-                locale
-        );
+
+        List<Restaurant> restaurants = new FindAllRestaurantsCommand(service).execute();
+
+        log.debug("Получен список ресторанов: {} записей", restaurants.size());
+
+        return formatRestaurants(restaurants, Localization.get("restaurant.list.title", locale), locale);
     }
 
     public String formatRestaurants(
@@ -32,6 +37,9 @@ public class TelegramRestaurantHandler {
             Locale locale
     ) {
         if (restaurants == null || restaurants.isEmpty()) {
+
+            log.debug("Для форматирования получен пустой список ресторанов");
+
             return Localization.get("restaurant.empty", locale);
         }
 

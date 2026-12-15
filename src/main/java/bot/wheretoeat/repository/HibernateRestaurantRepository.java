@@ -1,5 +1,7 @@
 package bot.wheretoeat.repository;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import bot.wheretoeat.config.HibernateUtil;
 import bot.wheretoeat.filter.Filter;
 import bot.wheretoeat.model.Restaurant;
@@ -13,11 +15,19 @@ import java.util.TreeSet;
 import java.util.stream.Collectors;
 
 public class HibernateRestaurantRepository implements RestaurantRepository {
+
+    private static final Logger log = LoggerFactory.getLogger(HibernateRestaurantRepository.class);
+
     @Override
     public List<Restaurant> findAll() {
 
         try (Session session = HibernateUtil.getSessionFactory().openSession()) {
-            return session.createQuery("FROM Restaurant", Restaurant.class).getResultList();
+
+            List<Restaurant> restaurants = session.createQuery("FROM Restaurant", Restaurant.class).getResultList();
+
+            log.info("База ресторанов загружена: count={}", restaurants.size());
+
+            return restaurants;
         }
     }
 
@@ -88,7 +98,11 @@ public class HibernateRestaurantRepository implements RestaurantRepository {
 
             transaction.commit();
 
+            log.info("Ресторан сохранён в базе данных: id={}", restaurant.getId());
+
         } catch (Exception e) {
+
+            log.error("Ошибка при сохранении ресторана: id={}", restaurant.getId(), e);
 
             if (transaction != null && transaction.isActive()) {
                 transaction.rollback();
