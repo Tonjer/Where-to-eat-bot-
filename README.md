@@ -5,17 +5,20 @@ Telegram-бот «Где поесть?» на Java: помогает выбра�
 ## Возможности
 
 - **Поиск и фильтрация ресторанов** — комбинация фильтров:
-  - по кухне (`CuisineFilter`);
-  - по блюдам (`DishFilter`);
-  - по среднему чеку (`PriceFilter`);
-  - композиция фильтров через `CompositeFilter`.
+  - по кухне;
+  - по блюдам;
+  - по среднему чеку;
+
+  **Фильтры можно комбинировать.**
+
+
 - **Отзывы**: пользователи оставляют отзывы, администраторы модерируют их (принять / отклонить).
 - **Два режима хранения данных**:
-  - Hibernate + PostgreSQL (`HibernateRestaurantRepository`, `HibernateReviewRepository`);
-  - файловые репозитории с JSON (`InFileRestaurantRepository`, `InFileReviewRepository`).
+  - Hibernate + PostgreSQL ;
+  - файловые репозитории с JSON.
 - **Миграция данных**: загрузка `restaurant.json` в базу классами `RestaurantMigration` и `ReviewMigration`.
-- **Интернационализация**: русский и английский языки, переключение командой `/language` (`ResourceBundle`, пакет `i18n`).
-- **Логирование**: SLF4J + slf4j-simple (`simplelogger.properties`).
+- **Интернационализация**: русский и английский языки, переключение командой `/language`.
+- **Логирование**: SLF4J + slf4j-simple.
 
 ## Команды бота
 
