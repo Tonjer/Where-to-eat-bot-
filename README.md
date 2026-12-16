@@ -5,14 +5,14 @@ Telegram-бот «Где поесть?» на Java: помогает выбра�
 ## Возможности
 
 - **Поиск и фильтрация ресторанов** — комбинация фильтров:
-    - по кухне (`CuisineFilter`);
-    - по блюдам (`DishFilter`);
-    - по среднему чеку (`PriceFilter`);
-    - композиция фильтров через `CompositeFilter`.
+  - по кухне (`CuisineFilter`);
+  - по блюдам (`DishFilter`);
+  - по среднему чеку (`PriceFilter`);
+  - композиция фильтров через `CompositeFilter`.
 - **Отзывы**: пользователи оставляют отзывы, администраторы модерируют их (принять / отклонить).
 - **Два режима хранения данных**:
-    - Hibernate + PostgreSQL (`HibernateRestaurantRepository`, `HibernateReviewRepository`);
-    - файловые репозитории с JSON (`InFileRestaurantRepository`, `InFileReviewRepository`).
+  - Hibernate + PostgreSQL (`HibernateRestaurantRepository`, `HibernateReviewRepository`);
+  - файловые репозитории с JSON (`InFileRestaurantRepository`, `InFileReviewRepository`).
 - **Миграция данных**: загрузка `restaurant.json` в базу классами `RestaurantMigration` и `ReviewMigration`.
 - **Интернационализация**: русский и английский языки, переключение командой `/language` (`ResourceBundle`, пакет `i18n`).
 - **Логирование**: SLF4J + slf4j-simple (`simplelogger.properties`).
@@ -93,7 +93,7 @@ Java 25 · TelegramBots 6.9 · Hibernate 6.6 · PostgreSQL · Jackson · SLF4J �
 
 ## Авторы
 
-Студенты 2 курса направления «Компьютерная безопасность», Математико-механический факультет:
+Студенты 2 курса направления «Компьютерная безопасность» Мат-Мех УРфУ:
 
 - Калиниченко Богдан Андреевич
 - Кулаков Александр Максимович
